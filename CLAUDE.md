@@ -144,18 +144,53 @@ Output data lives in `data/`. Scripts read/write with absolute paths (`D:/projec
 - Read `memory/project_investment_philosophy.md` + `project_valuation_framework.md`
 - Read latest entry in `docs/analysis_lessons.md`
 - Run `git log --oneline -3 -- memory/ docs/` to see recent methodology changes
+- Follow the analysis flow in `docs/` if one exists for the task
 
 **After any stock analysis:**
 - New insight? → update the relevant memory file immediately
 - Wrong assumption? → fix it in memory + record lesson in `docs/analysis_lessons.md`
-- Methodology changed? → `git commit -m "方法论：<what> — <why>"` 
+- Core judgment made? → log it in `docs/accuracy_log.md` for later verification
+- Methodology changed? → `git commit -m "方法论：<what> — <why>"`
 - This ensures every new session picks up the latest thinking.
 
-## Programming rules
+## Programming rules (bug prevention first)
 
-**Code language:** All identifiers, comments, commit messages in English. Avoid Chinese in code to prevent encoding bugs.
-**After any script edit:** verify it runs with real data. Check for duplicate logic, unclear names, redundant requests. Propose improvements — user confirms before refactoring.
-**Version tracking:** `git log --oneline -3 -- scripts/` to see recent script changes.
+### Encoding & text
+- All identifiers, comments, strings visible to users: English only. Never put Chinese in `.py` files.
+- File I/O: always specify `encoding="utf-8"` explicitly. Never rely on system default.
+- Git commit messages: Chinese is fine. Code: English only.
+
+### Paths & imports
+- All file paths use forward slashes: `D:/project/data/xxx.csv`. Never `D:\project\data\xxx.csv`.
+- Never hardcode paths. Use `D:/project/` as base, derive everything from `__file__` or config.
+- Scripts in subdirectories: `sys.path.insert(0, 'D:/project')` before importing root configs.
+
+### API & network
+- Every HTTP request must have a timeout (default 30s). No hanging requests.
+- API calls that can fail: wrap in try/except, log the error, return None or empty data. Never crash silently.
+- Retry logic for critical fetches: 3 attempts, exponential backoff (1s, 2s, 4s).
+- Before using API response data: check `if data is not None`, check expected keys exist.
+
+### Data safety
+- Never assume column names exist: use `.get()` on dicts, check `in` on DataFrames.
+- Never assume data types: validate numeric columns before math operations.
+- Never mutate input arguments. Return new objects.
+- Never use mutable default arguments (`def f(x=[])`).
+
+### After any script edit
+- Run the script once with real data. Don't just read the code and claim it works.
+- Check: does it still handle the empty-data case? The API-down case?
+- Check: is there copy-pasted logic that should be a shared function?
+- Check: are variable names still accurate after the change?
+- Propose improvements → user confirms before refactoring.
+
+### Debug checklist (when something breaks)
+1. Read the full traceback. Don't guess.
+2. Is it an encoding error? → check for Chinese characters in file.
+3. Is it an import error? → check akshare/yfinance conflict, check sys.path.
+4. Is it a network error? → check proxy (NO_PROXY vs VPN), check timeout.
+5. Is it a data error? → print the raw API response, check structure.
+6. Fix the root cause, not the symptom. Then verify with real data.
 
 ## Division of labor with Codex
 

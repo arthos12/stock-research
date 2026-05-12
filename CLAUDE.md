@@ -153,6 +153,17 @@ Output data lives in `data/`. Scripts read/write with absolute paths (`D:/projec
 - Methodology changed? → `git commit -m "方法论：<what> — <why>"`
 - This ensures every new session picks up the latest thinking.
 
+## 编码流程（Superpowers 精简版）
+
+四个关键时刻调用四个技能，其余不搞复杂：
+
+| 时机 | 调用 Skill | 一句话 |
+|------|-----------|--------|
+| 写新功能前 | `brainstorming` | 先想清楚需求再动手 |
+| 写代码前 | `test-driven-development` | 先写测试再写实现 |
+| 遇到 bug | `systematic-debugging` | 读 traceback → 定位根因 → 修根因 |
+| 声称完成前 | `verification-before-completion` | 用真实数据跑一遍，看到输出才算 |
+
 ## Programming rules (bug prevention first)
 
 ### Encoding & text
@@ -219,19 +230,35 @@ Claude stays at **sector level** — industry trends, supply/demand structure, v
 
 Pending tasks are tracked in `memory/project_tasks.md`. When the user says "看任务", "继续任务", "做下一个", or "还有哪些没做", read that file first and pick up where we left off.
 
-## Memory maintenance（必须执行）
+## 自动更新 SOP（每次会话结束前执行）
 
-**每次会话做了有意义的工作后，必须更新相关记忆文件。** 否则下个会话从零开始，工作白做。
+**目的**：不靠人提醒，靠流程保证。每次会话的进步都沉淀到记忆，下个会话自动加载。
 
-- 改了脚本？→ 更新 CLAUDE.md 的脚本描述 + 必要时更新 workflow.md
-- 发现了新的数据源问题？→ 更新 workflow.md 的注意事项
-- 优化了投资方法？→ 更新对应 memory 文件 + 必要时记录到 analysis_lessons.md
-- 修复了 bug？→ 记录到 analysis_lessons.md
-- 做完或新增了任务？→ 更新 project_tasks.md
-- 用户提了新的偏好/规则？→ 更新 feedback.md 或新建 feedback 记忆
-- 删了/移了文件？→ 检查 MEMORY.md 索引和所有文件内链接是否还有效
+### 会话结束前 3 步
 
-**验证方法**：会话结束前，确认 `memory/MEMORY.md` 里每个链接指向的文件都存在，每个文件的内容都是最新的。
+```
+1. git diff --stat           → 看改了什么
+2. 更新对应记忆文件           → 按下方映射表
+3. git commit                 → 提交（等用户确认）
+```
+
+### 改了什么 → 更新什么（映射表）
+
+| 改动类型 | 更新目标 |
+|---------|---------|
+| 新建/修改脚本 | CLAUDE.md § Key scripts + git commit |
+| 发现数据源问题 | workflow.md 注意事项 |
+| 优化投资方法 | memory/philosophy 或 valuation + docs/analysis_lessons.md |
+| 修 bug | docs/analysis_lessons.md |
+| 完成任务 | memory/project_tasks.md |
+| 用户新偏好 | memory/feedback.md |
+| 文件增删 | memory/MEMORY.md（检查死链） |
+
+### 每 3-5 次会话额外做一次
+
+- 读一遍所有 memory 文件，检查是否有过时内容
+- 总结这段时间的方法论进化，写入 analysis_lessons.md
+- 检查 CLAUDE.md 有无过期引用（脚本路径、数据源、规则）
 
 <!-- superpowers-zh:begin (do not edit between these markers) -->
 # Superpowers-ZH 中文增强版

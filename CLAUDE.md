@@ -138,6 +138,24 @@ from stocks_config import NOTION_TOKEN  # or: from config import AUTH_TOKEN
 ### Data files
 Output data lives in `data/`. Scripts read/write with absolute paths (`D:/project/data/xxx`).
 
+## Methodology knowledge base (agent must auto-load)
+
+Before ANY stock/sector/industry analysis, agent MUST read these 3 files:
+1. `D:\project\memory\project_investment_philosophy.md` — 投资哲学、排除原则、四层框架、目标产业
+2. `D:\project\memory\project_valuation_framework.md` — 估值框架、PEG 阈值、各赛道供需逻辑
+3. `D:\project\docs\analysis_lessons.md` — 历史分析复盘记录，避免重复犯错
+
+**After analysis**, agent MUST:
+1. Review if methodology needs updating (new insight? old assumption broken?)
+2. If yes: update the relevant memory file, append lessons to `docs/analysis_lessons.md`
+3. `git add` the changed methodology files and commit with a descriptive message
+
+**Methodology version tracking:**
+- Memory files (`memory/project_*.md`) and `docs/analysis_lessons.md` are the source of truth
+- Each methodology change gets its own git commit — traceable via `git log -- memory/ docs/`
+- Commit format: `方法论：<what changed> — <why>`
+- This creates an evolving knowledge base that gets stronger with every analysis
+
 ## Division of labor with Codex
 
 | Claude (me) | Codex |

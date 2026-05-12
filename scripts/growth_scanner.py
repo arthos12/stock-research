@@ -259,20 +259,22 @@ def print_table(results: list[dict], sort_by: str, top_n: int):
     print(f"{'═' * 100}")
 
     header = (
-        f"{'排名':<4} {'代码':<10} {'名称':<20} {'价格':>8} {'市值':>8} "
+        f"{'排名':<4} {'代码':<10} {'名称':<18} {'行业':<16} {'价格':>8} {'市值':>7} "
         f"{'营收YoY':>8} {'利润YoY':>8} {'Fwd PE':>7} {'PEG':>6} "
         f"{'毛利率':>6} {'距高点':>7}"
     )
     print(header)
-    print("─" * 100)
+    print("─" * 110)
 
     for i, row in enumerate(sorted_results, 1):
+        industry = row.get("industry", "") or row.get("sector", "")
         line = (
             f"{i:<4} "
             f"{row['ticker']:<10} "
-            f"{row['name'][:20]:<20} "
+            f"{row['name'][:18]:<18} "
+            f"{industry[:16]:<16} "
             f"{fmt_val(row['price'], '.1f'):>8} "
-            f"{fmt_mkt_cap(row['mkt_cap']):>8} "
+            f"{fmt_mkt_cap(row['mkt_cap']):>7} "
             f"{fmt_val(row['rev_growth'], '.1f', '%'):>8} "
             f"{fmt_val(row['earn_growth'], '.1f', '%'):>8} "
             f"{fmt_val(row['fwd_pe'], '.1f'):>7} "
@@ -282,7 +284,7 @@ def print_table(results: list[dict], sort_by: str, top_n: int):
         )
         print(line)
 
-    print("─" * 100)
+    print("─" * 110)
     print(f"  {len(sorted_results)} 只股票  |  — 表示数据缺失")
 
 
@@ -311,6 +313,40 @@ def collect_tickers(sector_filter: str | None, market_filter: str | None, custom
     return tickers
 
 
+def describe_stock(ticker: str):
+    """查看单只股票的详细档案"""
+    import yfinance as yf
+    t = yf.Ticker(ticker)
+    info = t.info
+    if not info or "symbol" not in info:
+        print(f"未找到 {ticker}")
+        return
+
+    print(f"\n{'═' * 60}")
+    print(f"  {info.get('longName', ticker)} ({ticker})")
+    print(f"{'═' * 60}")
+    print(f"  Sector:     {info.get('sector', '—')}")
+    print(f"  Industry:   {info.get('industry', '—')}")
+    print(f"  Country:    {info.get('country', '—')}")
+    print(f"  Employees:  {info.get('fullTimeEmployees', '—')}")
+    print(f"  Website:    {info.get('website', '—')}")
+    print(f"  Summary:    {(info.get('longBusinessSummary') or '')[:300]}...")
+    print(f"{'─' * 60}")
+    print(f"  Price:      {info.get('currentPrice', '—')}")
+    print(f"  Mkt Cap:    {fmt_mkt_cap(info.get('marketCap'))}")
+    print(f"  52W Range:  {info.get('fiftyTwoWeekLow', '—')} — {info.get('fiftyTwoWeekHigh', '—')}")
+    print(f"  Fwd PE:     {fmt_val(info.get('forwardPE'), '.1f')}")
+    print(f"  PEG:        {fmt_val(info.get('pegRatio'), '.2f')}")
+    print(f"  Trailing PE:{fmt_val(info.get('trailingPE'), '.1f')}")
+    print(f"  PB:         {fmt_val(info.get('priceToBook'), '.2f')}")
+    print(f"  Rev Growth: {fmt_val((info.get('revenueGrowth') or 0) * 100, '.1f', '%')}")
+    print(f"  Earn Growth:{fmt_val((info.get('earningsGrowth') or 0) * 100, '.1f', '%')}")
+    print(f"  Gross Margin:{fmt_val((info.get('grossMargins') or 0) * 100, '.1f', '%')}")
+    print(f"  ROE:        {fmt_val((info.get('returnOnEquity') or 0) * 100, '.1f', '%')}")
+    print(f"  Div Yield:  {fmt_val((info.get('dividendYield') or 0) * 100, '.2f', '%')}")
+    print(f"{'═' * 60}")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Growth Scanner — 美股+港股业绩增长扫描")
     parser.add_argument("--sector", type=str, default=None, help="赛道名称（如 'AI芯片'）")
@@ -321,11 +357,17 @@ def main():
                         choices=["rev_growth", "earn_growth", "rev_3y_cagr", "peg", "fwd_pe", "market_cap", "gross_margin"],
                         default="rev_growth", help="排序指标 (default: rev_growth)")
     parser.add_argument("--list-sectors", action="store_true", help="列出所有预定义赛道")
+    parser.add_argument("--describe", type=str, default=None, help="查看单只股票的详细档案（如 --describe NVDA）")
+    parser.add_argument("--industry", type=str, default=None, help="按 yfinance 实际行业筛选（如 'Semiconductors'）")
     parser.add_argument("--export", type=str, default=None, help="导出 JSON 文件路径")
     args = parser.parse_args()
 
     if args.list_sectors:
         list_sectors()
+        return
+
+    if args.describe:
+        describe_stock(args.describe)
         return
 
     tickers = collect_tickers(args.sector, args.market, args.tickers)
@@ -341,10 +383,19 @@ def main():
         print(f"  [{i}/{len(tickers)}] {tk} ...", end=" ", flush=True)
         data = fetch_stock(tk)
         if data:
+            # 行业筛选（如果指定）
+            if args.industry:
+                ind = (data.get("industry") or "").lower()
+                sec = (data.get("sector") or "").lower()
+                if args.industry.lower() not in ind and args.industry.lower() not in sec:
+                    print(f"✗ 行业={data.get('industry')}（不匹配）")
+                    time.sleep(DELAY)
+                    continue
             results.append(data)
             g = data.get("rev_growth")
             g_str = f"+{g:.0f}%" if g and g > 0 else (f"{g:.0f}%" if g else "—")
-            print(f"✓ 营收YoY={g_str}")
+            ind = data.get("industry", "")
+            print(f"✓ {ind} 营收YoY={g_str}")
         else:
             print("✗")
         time.sleep(DELAY)

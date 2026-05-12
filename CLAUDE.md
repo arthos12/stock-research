@@ -219,6 +219,20 @@ Claude stays at **sector level** — industry trends, supply/demand structure, v
 
 Pending tasks are tracked in `memory/project_tasks.md`. When the user says "看任务", "继续任务", "做下一个", or "还有哪些没做", read that file first and pick up where we left off.
 
+## Memory maintenance（必须执行）
+
+**每次会话做了有意义的工作后，必须更新相关记忆文件。** 否则下个会话从零开始，工作白做。
+
+- 改了脚本？→ 更新 CLAUDE.md 的脚本描述 + 必要时更新 workflow.md
+- 发现了新的数据源问题？→ 更新 workflow.md 的注意事项
+- 优化了投资方法？→ 更新对应 memory 文件 + 必要时记录到 analysis_lessons.md
+- 修复了 bug？→ 记录到 analysis_lessons.md
+- 做完或新增了任务？→ 更新 project_tasks.md
+- 用户提了新的偏好/规则？→ 更新 feedback.md 或新建 feedback 记忆
+- 删了/移了文件？→ 检查 MEMORY.md 索引和所有文件内链接是否还有效
+
+**验证方法**：会话结束前，确认 `memory/MEMORY.md` 里每个链接指向的文件都存在，每个文件的内容都是最新的。
+
 <!-- superpowers-zh:begin (do not edit between these markers) -->
 # Superpowers-ZH 中文增强版
 

@@ -143,7 +143,7 @@ Output data lives in `data/`. Scripts read/write with absolute paths (`D:/projec
 **Before any stock analysis:**
 - Read `memory/project_investment_philosophy.md` + `project_valuation_framework.md`
 - Read latest entry in `docs/analysis_lessons.md`
-- Run `git log --oneline -3 -- memory/ docs/` to see recent methodology changes
+- Run `git log --oneline -3` to see recent changes（memory/ 在 .gitignore 中，方法论变更记录在 docs/analysis_lessons.md）
 - Follow the analysis flow in `docs/` if one exists for the task
 
 **After any stock analysis:**

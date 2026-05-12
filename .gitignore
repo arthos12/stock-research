@@ -1,0 +1,31 @@
+# 私钥和凭证 — 绝对不能提交
+.env/
+stocks_config.py
+config.py
+
+# 本地设置（含个人 token）
+.claude/settings.local.json
+
+# 个人记忆系统
+memory/
+
+# Python 虚拟环境
+.venv/
+
+# Python 缓存
+__pycache__/
+*.pyc
+*.pyo
+
+# 数据输出（脚本生成，不提交）
+data/
+
+# Codex 报告（自动生成）
+reports/
+
+# IDE
+.vscode/
+
+# OS
+Thumbs.db
+Desktop.ini

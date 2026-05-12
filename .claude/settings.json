@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python *)",
+      "Bash(python -m *)"
+    ],
+    "deny": [
+      "Bash(del C:\\*)",
+      "Bash(rm C:\\*)",
+      "Bash(Remove-Item C:\\*)",
+      "Edit(C:\\*)",
+      "Write(C:\\*)",
+      "Read(C:\\Users\\Administrator\\Documents\\*)",
+      "Read(C:\\Users\\Administrator\\Desktop\\*)",
+      "Read(C:\\Users\\Administrator\\Downloads\\*)",
+      "Read(C:\\Users\\Administrator\\Pictures\\*)",
+      "Read(C:\\Users\\Administrator\\Videos\\*)",
+      "Read(C:\\Users\\Administrator\\Music\\*)"
+    ]
+  }
+}

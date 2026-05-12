@@ -1,0 +1,4 @@
+interface:
+  display_name: "TradingAgents Research"
+  short_description: "Run multi-agent stock research workflows with Longbridge data."
+  default_prompt: "Use TradingAgents Research to analyze a stock with fundamental, technical, news, sentiment, bull/bear debate, risk, and final decision stages."

@@ -85,23 +85,39 @@ def _sina_prefix(code: str) -> str:
     return f"sh{code}" if code.startswith(("6", "9")) else f"sz{code}"
 
 
+def _find_col(columns: list[str], keywords: list[str]) -> str | None:
+    """容错列名匹配：按关键词顺序找第一个存在的列"""
+    for kw in keywords:
+        # 精确匹配
+        if kw in columns:
+            return kw
+        # 模糊匹配（包含任一关键词）
+        for c in columns:
+            if kw in c:
+                return c
+    return None
+
+
 def get_financial_growth(code: str) -> dict:
-    """从新浪财报计算营收/利润增速、ROE、毛利率"""
+    """从新浪财报计算营收/利润增速、ROE、毛利率（含数据质量标记）"""
     prefix = _sina_prefix(code)
     result = {
         "rev_growth": None, "profit_growth": None, "rev_3y_cagr": None,
         "gross_margin": None, "net_margin": None, "roe": None,
         "revenue_latest": None, "profit_latest": None,
         "equity_latest": None, "shares": None,
+        "report_period": None,  # 用于计算增速的报告期
+        "dq_flags": [],  # 数据质量标记
     }
     try:
         income = ak.stock_financial_report_sina(stock=prefix, symbol="利润表")
         balance = ak.stock_financial_report_sina(stock=prefix, symbol="资产负债表")
     except Exception:
+        result["dq_flags"].append("财报API失败")
         return result
 
     try:
-        # —— 提取年报数据（报告日以 1231 结尾的行）——
+        # —— 提取年报数据 ——
         def is_annual(row):
             d = str(row.iloc[0])
             return d.endswith("1231")
@@ -110,51 +126,83 @@ def get_financial_growth(code: str) -> dict:
         bal_annual = balance[balance.apply(is_annual, axis=1)].copy()
 
         if inc_annual.empty:
+            result["dq_flags"].append("无年报数据")
             return result
 
-        # 按报告日降序排列
         inc_annual = inc_annual.reset_index(drop=True)
         bal_annual = bal_annual.reset_index(drop=True)
 
-        # —— 营收增速 ——
-        rev_col = "营业总收入" if "营业总收入" in income.columns else "营业收入"
-        if rev_col in inc_annual.columns and len(inc_annual) >= 2:
+        report_period = str(inc_annual.iloc[0].iloc[0])
+        result["report_period"] = report_period[:4]  # 年份
+
+        # —— 数据新鲜度检查 ——
+        try:
+            from datetime import datetime
+            rp_year = int(report_period[:4])
+            if datetime.now().year - rp_year > 1:
+                result["dq_flags"].append(f"财报滞后({rp_year}年)")
+        except Exception:
+            pass
+
+        # —— 营收增速（容错列名匹配）——
+        rev_col = _find_col(income.columns, ["营业总收入", "营业收入"])
+        if rev_col and rev_col in inc_annual.columns and len(inc_annual) >= 2:
             r0 = _num(inc_annual.iloc[0].get(rev_col))
             r1 = _num(inc_annual.iloc[1].get(rev_col))
+            result["revenue_latest"] = r0
             if r0 and r1 and r1 > 0:
-                result["rev_growth"] = (r0 / r1 - 1) * 100
-                result["revenue_latest"] = r0
+                g = (r0 / r1 - 1) * 100
+                result["rev_growth"] = g
+                if g > 500:
+                    result["dq_flags"].append(f"营收增速异常({g:.0f}%)")
+            elif r0 and r1 and r1 < 0:
+                result["dq_flags"].append("营收基数年为负")
             # 3年CAGR
             if len(inc_annual) >= 4:
                 r3 = _num(inc_annual.iloc[3].get(rev_col))
                 if r0 and r3 and r3 > 0:
                     result["rev_3y_cagr"] = ((r0 / r3) ** (1 / 3) - 1) * 100
 
-        # —— 利润增速 ——
-        profit_col = "归属于母公司所有者的净利润"
-        if profit_col in inc_annual.columns and len(inc_annual) >= 2:
+        # —— 利润增速（容错列名匹配）——
+        profit_col = _find_col(income.columns,
+                               ["归属于母公司所有者的净利润", "净利润", "归属于上市公司股东的净利润"])
+        if profit_col and profit_col in inc_annual.columns and len(inc_annual) >= 2:
             n0 = _num(inc_annual.iloc[0].get(profit_col))
             n1 = _num(inc_annual.iloc[1].get(profit_col))
-            if n0 and n1 and n1 > 0:
-                result["profit_growth"] = (n0 / n1 - 1) * 100
-                result["profit_latest"] = n0
+            result["profit_latest"] = n0
+            if n0 and n1:
+                if n1 > 0:
+                    g = (n0 / n1 - 1) * 100
+                    result["profit_growth"] = g
+                    if g > 500:
+                        result["dq_flags"].append(f"利润增速异常({g:.0f}%)")
+                elif n0 > 0:
+                    result["profit_growth"] = None  # 扭亏为盈，增速无意义
+                    result["dq_flags"].append("扭亏(增速无意义)")
+                elif n0 < 0 and n1 < 0:
+                    result["dq_flags"].append("连续亏损")
 
         # —— 毛利率 ——
-        cost_col = "营业成本" if "营业成本" in inc_annual.columns else "营业总成本"
-        if rev_col in inc_annual.columns and cost_col in inc_annual.columns:
+        cost_col = _find_col(income.columns, ["营业成本", "营业总成本"])
+        if rev_col and rev_col in inc_annual.columns and cost_col and cost_col in inc_annual.columns:
             rev = _num(inc_annual.iloc[0].get(rev_col))
             cost = _num(inc_annual.iloc[0].get(cost_col))
             if rev and cost and rev > 0:
-                result["gross_margin"] = (rev - cost) / rev * 100
+                gm = (rev - cost) / rev * 100
+                result["gross_margin"] = gm
+                if gm < 0:
+                    result["dq_flags"].append("毛利率为负")
+                elif gm < 15:
+                    result["dq_flags"].append("毛利率偏低(<15%)")
 
         # —— 净利率 ——
-        rev0 = _num(inc_annual.iloc[0].get(rev_col))
+        rev0 = _num(inc_annual.iloc[0].get(rev_col)) if rev_col else None
         if rev0 and result.get("profit_latest") and rev0 > 0:
             result["net_margin"] = result["profit_latest"] / rev0 * 100
 
         # —— ROE ——
-        equity_col = "归属于母公司股东权益合计"
-        if not bal_annual.empty and equity_col in bal_annual.columns:
+        equity_col = _find_col(balance.columns, ["归属于母公司股东权益合计", "所有者权益合计"])
+        if not bal_annual.empty and equity_col and equity_col in bal_annual.columns:
             eq0 = _num(bal_annual.iloc[0].get(equity_col))
             if eq0 and result.get("profit_latest"):
                 result["roe"] = result["profit_latest"] / eq0 * 100
@@ -167,8 +215,8 @@ def get_financial_growth(code: str) -> dict:
             if sh:
                 result["shares"] = sh
 
-    except Exception as e:
-        pass  # 财报数据容错，缺失字段标记为 —
+    except Exception:
+        result["dq_flags"].append("财报解析异常")
 
     return result
 
@@ -288,8 +336,12 @@ def print_table(results: list[dict], sort_by: str, top_n: int):
     }
     label = labels.get(sort_by, sort_by)
 
+    # 显示使用的报告期
+    periods = set(r.get("report_period", "") for r in sorted_results if r.get("report_period"))
+    period_info = f"年报={','.join(sorted(periods))}" if periods else ""
+
     print(f"\n{'═' * 105}")
-    print(f"  Top {min(top_n, len(sorted_results))} 按 {label} 排名  ({time.strftime('%Y-%m-%d %H:%M')})")
+    print(f"  Top {min(top_n, len(sorted_results))} 按 {label} 排名  ({time.strftime('%Y-%m-%d %H:%M')})  {period_info}")
     print(f"{'═' * 105}")
 
     hdr = (
@@ -301,6 +353,13 @@ def print_table(results: list[dict], sort_by: str, top_n: int):
     print("─" * 105)
 
     for i, row in enumerate(sorted_results, 1):
+        # 数据质量标记
+        flags = row.get("dq_flags", [])
+        flag_str = (" ⚠️" + ",".join(flags)) if flags else ""
+
+        # 报告期
+        rp = row.get("report_period", "") or ""
+
         line = (
             f"{i:<4} "
             f"{row.get('code', ''):<8} "
@@ -315,10 +374,17 @@ def print_table(results: list[dict], sort_by: str, top_n: int):
             f"{fmt_val(row.get('roe'), '.1f', '%'):>6} "
             f"{fmt_val(row.get('gross_margin'), '.1f', '%'):>7} "
             f"{fmt_val(row.get('from_high_pct'), '.1f', '%'):>7}"
+            f"{flag_str}"
         )
         print(line)
 
     print("─" * 105)
+    # 显示有质量标记的股票详情
+    flagged = [r for r in sorted_results if r.get("dq_flags")]
+    if flagged:
+        print("\n  ⚠️ 数据质量提醒：")
+        for r in flagged:
+            print(f"  {r['code']} {r.get('name','')}: {', '.join(r['dq_flags'])}")
     print(f"  {len(sorted_results)} 只股票  |  — 表数据缺失  |  增速基自最新年报  |  行业来申万分类")
 
 

@@ -111,7 +111,7 @@ def fetch_stock(ticker: str) -> dict | None:
         from_high = ((price - hi52) / hi52 * 100) if price and hi52 else None
 
         # ── 营收和利润增速（从年报计算）──
-        rev_growth, earn_growth, rev_3y_cagr = _calc_growth(t)
+        rev_growth, earn_growth, rev_3y_cagr, report_year = _calc_growth(t)
 
         # ── 分析师预期增速 ──
         fwd_rev_growth = info.get("revenueGrowth")
@@ -124,6 +124,19 @@ def fetch_stock(ticker: str) -> dict | None:
         name = info.get("longName") or info.get("shortName") or ticker
         sector = info.get("sector", "")
         industry = info.get("industry", "")
+
+        # 数据质量标记
+        dq_flags = []
+        if peg is None:
+            dq_flags.append("无PEG")
+        if fwd_pe is None:
+            dq_flags.append("无FwdPE")
+        if rev_growth is not None and fwd_rev_growth is not None:
+            diff = abs(rev_growth - fwd_rev_growth)
+            if diff > 30:
+                dq_flags.append(f"增速口径差异({diff:.0f}%)")
+        if rev_growth is not None and abs(rev_growth) > 200:
+            dq_flags.append(f"增速偏高({rev_growth:.0f}%)")
 
         return {
             "ticker": ticker,
@@ -145,23 +158,27 @@ def fetch_stock(ticker: str) -> dict | None:
             "fwd_earn_growth": fwd_earn_growth,
             "sector": sector,
             "industry": industry,
+            "dq_flags": dq_flags,
+            "report_period": report_year,
         }
     except Exception as e:
         print(f"  ⚠ {ticker} 拉取失败: {e}")
         return None
 
 
-def _calc_growth(t) -> tuple[float | None, float | None, float | None]:
-    """从年报计算营收增速和利润增速"""
+def _calc_growth(t) -> tuple[float | None, float | None, float | None, str | None]:
+    """从年报计算营收增速和利润增速，返回 (rev_growth, earn_growth, rev_3y_cagr, report_year)"""
     try:
         financials = t.financials
         if financials is None or financials.empty:
-            return None, None, None
+            return None, None, None, None
 
         # 按列（年份）排序，取最近两年
         cols = sorted(financials.columns, reverse=True)
         if len(cols) < 2:
-            return None, None, None
+            return None, None, None, None
+
+        report_year = str(cols[0])[:4] if hasattr(cols[0], '__str__') else None
 
         # 营收增速（最近年报 vs 前一年）
         rev_row = financials.loc["Total Revenue"] if "Total Revenue" in financials.index else None
@@ -186,9 +203,9 @@ def _calc_growth(t) -> tuple[float | None, float | None, float | None]:
             if n0 and n1 and n1 != 0:
                 earn_growth = (n0 / n1 - 1) * 100
 
-        return rev_growth, earn_growth, rev_3y
+        return rev_growth, earn_growth, rev_3y, report_year
     except Exception:
-        return None, None, None
+        return None, None, None, None
 
 
 def fmt_val(v, fmt_spec, suffix=""):
@@ -254,8 +271,11 @@ def print_table(results: list[dict], sort_by: str, top_n: int):
         "gross_margin": "毛利率",
     }[sort_by]
 
+    periods = set(r.get("report_period", "") for r in sorted_results if r.get("report_period"))
+    period_info = f"年报={','.join(sorted(periods))}" if periods else ""
+
     print(f"\n{'═' * 100}")
-    print(f"  Top {min(top_n, len(sorted_results))} 按 {label} 排名  ({datetime.now().strftime('%Y-%m-%d %H:%M')})")
+    print(f"  Top {min(top_n, len(sorted_results))} 按 {label} 排名  ({datetime.now().strftime('%Y-%m-%d %H:%M')})  {period_info}")
     print(f"{'═' * 100}")
 
     header = (
@@ -268,11 +288,13 @@ def print_table(results: list[dict], sort_by: str, top_n: int):
 
     for i, row in enumerate(sorted_results, 1):
         industry = row.get("industry", "") or row.get("sector", "")
+        flags = row.get("dq_flags", [])
+        flag_str = (" ⚠️" + ",".join(flags)) if flags else ""
         line = (
             f"{i:<4} "
             f"{row['ticker']:<10} "
             f"{row['name'][:18]:<18} "
-            f"{industry[:16]:<16} "
+            f"{industry[:14]:<14} "
             f"{fmt_val(row['price'], '.1f'):>8} "
             f"{fmt_mkt_cap(row['mkt_cap']):>7} "
             f"{fmt_val(row['rev_growth'], '.1f', '%'):>8} "
@@ -281,11 +303,19 @@ def print_table(results: list[dict], sort_by: str, top_n: int):
             f"{fmt_val(row['peg'], '.2f'):>6} "
             f"{fmt_val(row['gross_margin'], '.1f', '%'):>6} "
             f"{fmt_val(row['from_high_pct'], '.1f', '%'):>7}"
+            f"{flag_str}"
         )
         print(line)
 
     print("─" * 110)
     print(f"  {len(sorted_results)} 只股票  |  — 表示数据缺失")
+
+    # 数据质量提醒
+    flagged = [r for r in sorted_results if r.get("dq_flags")]
+    if flagged:
+        print("\n  ⚠️ 数据质量提醒：")
+        for r in flagged:
+            print(f"  {r['ticker']} {r.get('name','')[:15]}: {', '.join(r['dq_flags'])}")
 
 
 def list_sectors():

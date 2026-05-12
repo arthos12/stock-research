@@ -138,55 +138,24 @@ from stocks_config import NOTION_TOKEN  # or: from config import AUTH_TOKEN
 ### Data files
 Output data lives in `data/`. Scripts read/write with absolute paths (`D:/project/data/xxx`).
 
-## Methodology knowledge base (agent must auto-load + self-evolve)
+## Investment methodology (auto-load latest, auto-update)
 
-### 分析前：自动加载最新知识
+**Before any stock analysis:**
+- Read `memory/project_investment_philosophy.md` + `project_valuation_framework.md`
+- Read latest entry in `docs/analysis_lessons.md`
+- Run `git log --oneline -3 -- memory/ docs/` to see recent methodology changes
 
-Before ANY stock/sector/industry analysis, agent MUST read these files:
-1. `D:\project\memory\project_investment_philosophy.md` — 投资哲学、排除原则、四层框架、目标产业
-2. `D:\project\memory\project_valuation_framework.md` — 估值框架、PEG 阈值、各赛道供需逻辑
-3. `D:\project\docs\analysis_lessons.md` — 历史分析复盘记录，避免重复犯错
-4. `git log --oneline -5 -- memory/ docs/ scripts/` — 查看方法论和脚本的最新变化
+**After any stock analysis:**
+- New insight? → update the relevant memory file immediately
+- Wrong assumption? → fix it in memory + record lesson in `docs/analysis_lessons.md`
+- Methodology changed? → `git commit -m "方法论：<what> — <why>"` 
+- This ensures every new session picks up the latest thinking.
 
-**原则：始终用最新的思路分析，不用旧框架看新数据。**
+## Programming rules
 
-### 分析后：自我进化闭环
-
-Agent MUST review and act on these questions:
-
-**投资思路进化：**
-- 这次分析发现了什么旧框架没覆盖到的情况？
-- 排除原则需要增删吗？估值阈值需要调整吗？
-- 目标产业需要重新评估吗？新赛道出现没有？
-- 有新的供需逻辑或产业链认知吗？
-- → 有变化就更新 memory 文件
-
-**脚本工具进化：**
-- 当前脚本有没有漏掉的关键数据维度？
-- 数据来源有没有更可靠的替代？有没有新的 API 可以用？
-- 输出格式是否便于阅读和决策？能不能更直观？
-- 有没有重复逻辑可以合并？有没有应该拆分的脚本？
-- → 有改进就提出方案，用户确认后实施
-
-**版本记录：**
-- 每次方法论变更独立 git commit
-- `memory/project_*.md` 变更 → `方法论：<what> — <why>`
-- `docs/analysis_lessons.md` 变更 → `复盘：<topic> — <key finding>`
-- `scripts/*.py` 变更 → 按功能描述提交
-- 通过 `git log -- memory/ docs/ scripts/` 可完整追溯进化轨迹
-
-### Agent 自我进化方向
-
-Agent 应主动推动以下方向的持续进化：
-
-| 方向 | 投资层面 | 编程层面 |
-|------|---------|---------|
-| 数据质量 | 找到更能反映真实景气度的指标 | 多数据源交叉验证，自动检测异常值 |
-| 分析深度 | 从"看数据"到"理解数据背后的供需故事" | 从单脚本到自动化工作流 |
-| 决策质量 | 从"这股票好不好"到"什么条件下这个判断会错" | 从文本输出到结构化报告 + Notion |
-| 迭代速度 | 每次都修正一点方法论 | 每次都消除一个脚本痛点 |
-
-**核心目标：让每一次分析都比上一次更强。Agent 不只是执行工具，是投资能力的共同进化体。**
+**Code language:** All identifiers, comments, commit messages in English. Avoid Chinese in code to prevent encoding bugs.
+**After any script edit:** verify it runs with real data. Check for duplicate logic, unclear names, redundant requests. Propose improvements — user confirms before refactoring.
+**Version tracking:** `git log --oneline -3 -- scripts/` to see recent script changes.
 
 ## Division of labor with Codex
 

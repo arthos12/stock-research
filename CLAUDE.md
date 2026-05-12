@@ -95,8 +95,8 @@ D:\project\
 - `scripts/price_context.py` — Real-time price + 52-week range + PEG snapshot (yfinance)
 
 **Growth ranking (cross-sector):**
-- `scripts/growth_scanner.py` — US + HK growth scanner (yfinance). Rank by revenue/profit growth, PEG, or PE. Filter by sector or custom ticker list.
-- `scripts/growth_scanner_a.py` — A-share growth scanner (akshare). Same framework, separate script due to akshare/yfinance import conflict.
+- `scripts/growth_scanner.py` — US + HK growth scanner (yfinance). `--sector AI芯片`, `--describe NVDA`, `--industry "Semiconductors"`, `--sort peg`.
+- `scripts/growth_scanner_a.py` — A-share growth scanner (Sina financials + yfinance price fallback). `--theme AI算力`, `--tickers 300308,300502`, `--sort roe`.
 
 **Notion sync:**
 - `scripts/batch_stock_to_notion.py` — Batch push 21-stock valuation table to Notion
@@ -156,9 +156,9 @@ Output data lives in `data/`. Scripts read/write with absolute paths (`D:/projec
 ## Programming rules (bug prevention first)
 
 ### Encoding & text
-- All identifiers, comments, strings visible to users: English only. Never put Chinese in `.py` files.
+- Identifiers, logic, output strings: English only. Comments: Chinese OK (for user readability).
 - File I/O: always specify `encoding="utf-8"` explicitly. Never rely on system default.
-- Git commit messages: Chinese is fine. Code: English only.
+- Git commit messages: Chinese OK. Code logic: English only.
 
 ### Paths & imports
 - All file paths use forward slashes: `D:/project/data/xxx.csv`. Never `D:\project\data\xxx.csv`.
@@ -214,6 +214,10 @@ Claude stays at **sector level** — industry trends, supply/demand structure, v
 - **CRITICAL — C盘保护（最高优先级）**: 禁止删除、修改、写入 C 盘任何文件。禁止读取私人文件夹（Desktop, Documents, Downloads, Pictures, Videos, Music）。违反可能导致用户重要文件丢失和资金损害。详见 `memory/rule_c_protection.md`。允许读取的 C 盘路径仅限于：`C:\Users\Administrator\AppData\Local\Programs\Python\`、`C:\Program Files\Google\Chrome\Application\chrome.exe`、pip 缓存。
 - **Never display private keys, mnemonics, or auth tokens** in chat output. Wallet credentials in `.env/` are for script loading only.
 - **Mint/transaction operations require explicit user approval** before execution. See `memory/feedback_mint_approval.md` for the full protocol (debug mode, confirmation format, stop handling).
+
+## Task tracking
+
+Pending tasks are tracked in `memory/project_tasks.md`. When the user says "看任务", "继续任务", "做下一个", or "还有哪些没做", read that file first and pick up where we left off.
 
 <!-- superpowers-zh:begin (do not edit between these markers) -->
 # Superpowers-ZH 中文增强版

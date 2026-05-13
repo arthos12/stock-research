@@ -22,7 +22,7 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 sys.path.insert(0, "D:/project")
 sys.path.insert(0, "D:/project/scripts")
 
-from stocks_config import SCORE_WEIGHTS, PRESETS
+from stocks_config import SCORE_WEIGHTS, PRESETS, SECTOR_MAP
 from _score import score_stock
 from _display import print_report
 
@@ -156,6 +156,7 @@ def main():
         sys.exit(1)
 
     for s in all_data:
+        s["sector"] = SECTOR_MAP.get(s["ticker"], "")
         if s.get("fetch_error"):
             s.update({"score": 0.0, "grade": "fetch-fail", "warnings": [s["fetch_error"]], "peg_upside_pct": None})
         else:

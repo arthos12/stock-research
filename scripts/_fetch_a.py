@@ -44,16 +44,41 @@ def _num(val):
         return None
 
 
+def _find_same_period(rows, period_str: str, offset_years: int = -1):
+    """Find row with same period pattern (e.g. 0331=Q1, 0630=Q2) but N years apart.
+    Returns index in rows, or None."""
+    if len(period_str) < 8:
+        return None
+    mmdd = period_str[4:8]  # e.g. "0331", "0630", "0930", "1231"
+    target_year = int(period_str[:4]) + offset_years
+    target = f"{target_year}{mmdd}"
+    for i, row in rows.iterrows():
+        if str(row.iloc[0]) == target:
+            return i
+    return None
+
+
+def _period_to_label(period_str: str) -> str:
+    """Convert '20250630' → '2025H1' / '2025Q2' / '2025'"""
+    if len(period_str) < 8:
+        return period_str[:4]
+    mmdd = period_str[4:8]
+    if mmdd == "1231": return f"{period_str[:4]}FY"
+    if mmdd == "0930": return f"{period_str[:4]}Q3"
+    if mmdd == "0630": return f"{period_str[:4]}H1"
+    if mmdd == "0331": return f"{period_str[:4]}Q1"
+    return period_str[:8]
+
+
 def _fetch_financials(code: str):
     """
     返回 (metrics_latest, rev_history, capex_history)
-    metrics_latest: rev_growth_yoy, profit_growth_yoy, gross_margin, ...
-    rev_history: 近4年列表
-    capex_history: 近3年列表
+    使用最新季报数据（不再仅限年报），YoY 对比同季度数据
     """
     prefix = _prefix(code)
     empty_metrics = {
-        "rev_growth_yoy": None, "profit_growth_yoy": None,
+        "rev_growth_yoy": None, "rev_growth_qoq": None,
+        "profit_growth_yoy": None, "profit_growth_qoq": None,
         "gross_margin": None, "net_margin": None, "roe": None,
         "revenue_latest": None, "profit_latest": None,
         "report_period": None, "warnings": [],
@@ -66,16 +91,18 @@ def _fetch_financials(code: str):
         empty_metrics["warnings"].append(f"财报API失败:{e}")
         return empty_metrics, [], []
 
-    def is_annual(row):
-        return str(row.iloc[0]).endswith("1231")
-
-    inc = income[income.apply(is_annual, axis=1)].reset_index(drop=True)
-    bal = balance[balance.apply(is_annual, axis=1)].reset_index(drop=True)
-    cf  = cashflow[cashflow.apply(is_annual, axis=1)].reset_index(drop=True)
+    # 取所有报告期（不再过滤年报），按日期排序
+    inc = income.sort_values(by=income.columns[0], ascending=True).reset_index(drop=True)
+    bal = balance.reset_index(drop=True)
+    cf  = cashflow.sort_values(by=cashflow.columns[0], ascending=True).reset_index(drop=True)
 
     if inc.empty:
-        empty_metrics["warnings"].append("无年报数据")
+        empty_metrics["warnings"].append("无财报数据")
         return empty_metrics, [], []
+
+    # 找最新一期（按 sort 后最后一行）
+    latest_idx = len(inc) - 1
+    latest_period = str(inc.iloc[latest_idx].iloc[0])
 
     metrics = dict(empty_metrics)
     warnings = []
@@ -86,42 +113,54 @@ def _fetch_financials(code: str):
     equity_col = _find_col(balance.columns, ["归属于母公司股东权益合计", "所有者权益合计"])
     capex_col  = _find_col(cashflow.columns, ["购建固定资产、无形资产和其他长期资产支付的现金", "购置固定资产"])
 
-    # 最新年报期
-    metrics["report_period"] = str(inc.iloc[0].iloc[0])[:4]
-    try:
-        if datetime.now().year - int(metrics["report_period"]) > 1:
-            warnings.append(f"财报滞后({metrics['report_period']}年)")
-    except Exception:
-        pass
+    # 报告期标签
+    metrics["report_period"] = _period_to_label(latest_period)
 
-    # 营收增速
-    if rev_col and rev_col in inc.columns and len(inc) >= 2:
-        r0 = _num(inc.iloc[0].get(rev_col))
-        r1 = _num(inc.iloc[1].get(rev_col))
+    # 营收增速 — 对比去年同季度 (YoY)
+    same_q_last_year = _find_same_period(inc, latest_period, -1)
+    prev_row = latest_idx - 1
+
+    if rev_col and rev_col in inc.columns:
+        r0 = _num(inc.iloc[latest_idx].get(rev_col))
         metrics["revenue_latest"] = r0
-        if r0 and r1 and r1 > 0:
-            metrics["rev_growth_yoy"] = round(r0 / r1 - 1, 4)
+        # YoY
+        if same_q_last_year is not None:
+            ry = _num(inc.iloc[same_q_last_year].get(rev_col))
+            if r0 and ry and ry > 0:
+                metrics["rev_growth_yoy"] = round(r0 / ry - 1, 4)
+        # QoQ
+        if prev_row >= 0:
+            rq = _num(inc.iloc[prev_row].get(rev_col))
+            if r0 and rq and rq > 0:
+                metrics["rev_growth_qoq"] = round(r0 / rq - 1, 4)
 
-    # 利润增速
-    if profit_col and profit_col in inc.columns and len(inc) >= 2:
-        n0 = _num(inc.iloc[0].get(profit_col))
-        n1 = _num(inc.iloc[1].get(profit_col))
+    # 利润增速 — 对比去年同季度 (YoY)
+    if profit_col and profit_col in inc.columns:
+        n0 = _num(inc.iloc[latest_idx].get(profit_col))
         metrics["profit_latest"] = n0
-        if n0 is not None and n1 is not None and n1 > 0:
-            metrics["profit_growth_yoy"] = round(n0 / n1 - 1, 4)
-        elif n0 is not None and n1 is not None and n1 < 0 and n0 > 0:
-            warnings.append("扭亏为盈（增速无意义）")
-        elif n0 is not None and n0 < 0:
-            warnings.append("亏损阶段（确认是否为投入期）")
+        # YoY
+        if same_q_last_year is not None:
+            ny = _num(inc.iloc[same_q_last_year].get(profit_col))
+            if n0 is not None and ny is not None and ny > 0:
+                metrics["profit_growth_yoy"] = round(n0 / ny - 1, 4)
+            elif n0 is not None and ny is not None and ny < 0 and n0 > 0:
+                warnings.append("扭亏为盈（增速无意义）")
+            elif n0 is not None and n0 < 0:
+                warnings.append("亏损阶段（确认是否为投入期）")
+        # QoQ
+        if prev_row >= 0:
+            nq = _num(inc.iloc[prev_row].get(profit_col))
+            if n0 is not None and nq is not None and nq > 0:
+                metrics["profit_growth_qoq"] = round(n0 / nq - 1, 4)
 
     # 毛利率
     if rev_col and cost_col and rev_col in inc.columns and cost_col in inc.columns:
-        rev  = _num(inc.iloc[0].get(rev_col))
-        cost = _num(inc.iloc[0].get(cost_col))
+        rev  = _num(inc.iloc[latest_idx].get(rev_col))
+        cost = _num(inc.iloc[latest_idx].get(cost_col))
         if rev and cost and rev > 0:
             metrics["gross_margin"] = round((rev - cost) / rev, 4)
 
-    # 净利率 / ROE
+    # 净利率 / ROE（用最新一期）
     if metrics["revenue_latest"] and metrics["profit_latest"] and metrics["revenue_latest"] > 0:
         metrics["net_margin"] = round(metrics["profit_latest"] / metrics["revenue_latest"], 4)
     if not bal.empty and equity_col and equity_col in bal.columns:
@@ -131,30 +170,40 @@ def _fetch_financials(code: str):
 
     metrics["warnings"] = warnings
 
-    # 多年历史（rev_history）
+    # 历史（近6期，每期对比去年同季度）
     rev_history = []
-    n_years = min(YEARS_BACK, len(inc) - 1)
-    for i in range(n_years):
-        r_curr = _num(inc.iloc[i].get(rev_col))   if rev_col else None
-        r_prev = _num(inc.iloc[i+1].get(rev_col)) if rev_col else None
-        p_curr = _num(inc.iloc[i].get(profit_col))   if profit_col else None
-        p_prev = _num(inc.iloc[i+1].get(profit_col)) if profit_col else None
-        c_curr = _num(inc.iloc[i].get(cost_col))   if cost_col else None
+    n_periods = min(8, len(inc))
+    for i in range(n_periods):
+        period_str = str(inc.iloc[len(inc) - 1 - i].iloc[0])
+        r_curr = _num(inc.iloc[len(inc) - 1 - i].get(rev_col)) if rev_col else None
+        p_curr = _num(inc.iloc[len(inc) - 1 - i].get(profit_col)) if profit_col else None
+        c_curr = _num(inc.iloc[len(inc) - 1 - i].get(cost_col)) if cost_col else None
 
-        rg = round(r_curr / r_prev - 1, 4) if r_curr and r_prev and r_prev > 0 else None
-        pg = round(p_curr / p_prev - 1, 4) if p_curr and p_prev and p_prev > 0 else None
+        # YoY: find same period 1 year ago
+        yoy_idx = _find_same_period(inc, period_str, -1)
+        rg = None
+        pg = None
+        if yoy_idx is not None:
+            r_prev = _num(inc.iloc[yoy_idx].get(rev_col)) if rev_col else None
+            p_prev = _num(inc.iloc[yoy_idx].get(profit_col)) if profit_col else None
+            rg = round(r_curr / r_prev - 1, 4) if r_curr and r_prev and r_prev > 0 else None
+            pg = round(p_curr / p_prev - 1, 4) if p_curr and p_prev and p_prev > 0 else None
         gm = round((r_curr - c_curr) / r_curr, 4) if r_curr and c_curr and r_curr > 0 else None
-        year_str = str(inc.iloc[i].iloc[0])[:4]
-        rev_history.append({"year": f"FY{year_str}", "rev_growth": rg, "profit_growth": pg, "gross_margin": gm})
+        rev_history.append({
+            "year": _period_to_label(period_str),
+            "rev_growth": rg,
+            "profit_growth": pg,
+            "gross_margin": gm,
+        })
 
-    # Capex 历史
+    # Capex 历史（年报的 capex_x 列）
     capex_history = []
     if capex_col and capex_col in cf.columns and not cf.empty:
         for i in range(min(3, len(cf))):
-            v = _num(cf.iloc[i].get(capex_col))
-            year_str = str(cf.iloc[i].iloc[0])[:4]
+            period_str = str(cf.iloc[len(cf) - 1 - i].iloc[0])
+            v = _num(cf.iloc[len(cf) - 1 - i].get(capex_col))
             if v is not None:
-                capex_history.append({"year": year_str, "capex_b": round(abs(v) / 1e8, 2)})  # 亿元
+                capex_history.append({"year": period_str[:8], "capex_b": round(abs(v) / 1e8, 2)})  # 亿元
 
     return metrics, rev_history, capex_history
 
@@ -214,7 +263,8 @@ def fetch_one(code: str) -> dict:
     base = {
         "ticker": code, "name": code, "market": "A",
         "price": None, "mktcap_b": None,
-        "rev_growth_yoy": None, "profit_growth_yoy": None,
+        "rev_growth_yoy": None, "rev_growth_qoq": None,
+        "profit_growth_yoy": None, "profit_growth_qoq": None,
         "fwd_rev_growth": None, "fwd_profit_growth": None,
         "rev_history": [], "gross_margin": None,
         "pe_trailing": None, "pe_forward": None, "peg": None,
@@ -224,6 +274,7 @@ def fetch_one(code: str) -> dict:
         "insider_signal": None, "insider_net_3m_m": None,
         "profit_quality": False, "data_quality": "partial",
         "warnings": [], "fetch_error": None,
+        "report_period": None, "sector": None,
     }
     try:
         metrics, rev_history, capex_history = _fetch_financials(code)
@@ -243,7 +294,9 @@ def fetch_one(code: str) -> dict:
             "price":            price_data.get("price"),
             "mktcap_b":         price_data.get("mktcap_b"),
             "rev_growth_yoy":   rev_g,
+            "rev_growth_qoq":   metrics.get("rev_growth_qoq"),
             "profit_growth_yoy": profit_g,
+            "profit_growth_qoq": metrics.get("profit_growth_qoq"),
             "rev_history":      rev_history,
             "gross_margin":     metrics.get("gross_margin"),
             "pe_trailing":      price_data.get("pe_trailing"),
@@ -256,6 +309,7 @@ def fetch_one(code: str) -> dict:
             "data_quality":     dq,
             "warnings":         metrics.get("warnings", []),
             "fetch_error":      None,
+            "report_period":    metrics.get("report_period"),
         }
     except Exception as e:
         base["fetch_error"] = str(e)[:200]

@@ -22,10 +22,20 @@ import yfinance as yf
 DELAY = 0.8  # yfinance 请求间隔（秒）
 
 
+def _quarter_label(dt) -> str:
+    """Convert date to quarter label, e.g. 2025-12-31 → '2025FY', 2025-09-30 → '2025Q3'"""
+    m = dt.month
+    if m == 12: return f"{dt.year}FY"
+    if m == 9:  return f"{dt.year}Q3"
+    if m == 6:  return f"{dt.year}H1"
+    if m == 3:  return f"{dt.year}Q1"
+    return f"{dt.year}-{m:02d}"
+
+
 def _fetch_rev_history(ticker_obj) -> list:
-    """近 3-4 年年报：营收增速 / 利润增速 / 毛利率"""
+    """近 6-8 个季度：营收增速(YoY) / 利润增速(YoY) / 毛利率"""
     try:
-        fin = ticker_obj.financials
+        fin = ticker_obj.quarterly_financials
         if fin is None or fin.empty:
             return []
         rev_row = profit_row = cost_row = None
@@ -41,24 +51,29 @@ def _fetch_rev_history(ticker_obj) -> list:
             return []
         cols = sorted(rev_row.index, reverse=True)
         history = []
-        for i, col in enumerate(cols[:-1]):
-            prev = cols[i + 1]
-            rc  = float(rev_row[col])    if not pd.isna(rev_row[col])    else None
-            rp  = float(rev_row[prev])   if not pd.isna(rev_row[prev])   else None
-            pc  = float(profit_row[col]) if profit_row is not None and not pd.isna(profit_row[col]) else None
-            pp  = float(profit_row[prev])if profit_row is not None and not pd.isna(profit_row[prev])else None
-            cc  = float(cost_row[col])   if cost_row  is not None and not pd.isna(cost_row[col])   else None
-            rev_g    = round(rc / rp - 1, 4) if rc and rp and rp > 0 else None
-            profit_g = round(pc / pp - 1, 4) if pc and pp and pp != 0 else None
-            gm       = round((rc - cc) / rc, 4) if rc and cc and rc > 0 else None
+        for i, col in enumerate(cols[:8]):  # last 8 quarters
+            # Find same quarter 1 year ago
+            prev_col = None
+            for pc in cols:
+                if pc.year == col.year - 1 and pc.month == col.month:
+                    prev_col = pc
+                    break
+
+            rc = float(rev_row[col])       if not pd.isna(rev_row[col])    else None
+            rp = float(rev_row[prev_col])  if prev_col is not None and not pd.isna(rev_row[prev_col]) else None
+            pc = float(profit_row[col])    if profit_row is not None and not pd.isna(profit_row[col]) else None
+            pp = float(profit_row[prev_col]) if profit_row is not None and prev_col is not None and not pd.isna(profit_row[prev_col]) else None
+            cc = float(cost_row[col])      if cost_row  is not None and not pd.isna(cost_row[col])   else None
+
+            rg = round(rc / rp - 1, 4) if rc and rp and rp > 0 else None
+            pg = round(pc / pp - 1, 4) if pc and pp and pp > 0 else None
+            gm = round((rc - cc) / rc, 4) if rc and cc and rc > 0 else None
             history.append({
-                "year": f"FY{col.year}",
-                "rev_growth": rev_g,
-                "profit_growth": profit_g,
+                "year": _quarter_label(col),
+                "rev_growth": rg,
+                "profit_growth": pg,
                 "gross_margin": gm,
             })
-            if len(history) >= 4:
-                break
         return history
     except Exception:
         return []
@@ -150,7 +165,8 @@ def fetch_one(ticker: str) -> dict:
     base = {
         "ticker": ticker, "name": ticker, "market": "HK" if ticker.endswith(".HK") else "US",
         "price": None, "mktcap_b": None,
-        "rev_growth_yoy": None, "profit_growth_yoy": None,
+        "rev_growth_yoy": None, "rev_growth_qoq": None,
+        "profit_growth_yoy": None, "profit_growth_qoq": None,
         "fwd_rev_growth": None, "fwd_profit_growth": None,
         "rev_history": [], "gross_margin": None,
         "pe_trailing": None, "pe_forward": None, "peg": None,
@@ -160,6 +176,7 @@ def fetch_one(ticker: str) -> dict:
         "insider_signal": None, "insider_net_3m_m": None,
         "profit_quality": False, "data_quality": "partial",
         "warnings": [], "fetch_error": None,
+        "report_period": None, "sector": None,
     }
     try:
         t = yf.Ticker(ticker)
@@ -195,6 +212,27 @@ def fetch_one(ticker: str) -> dict:
         profit_g = rev_history[0]["profit_growth"] if rev_history else None
         profit_quality = (rev_g is not None and profit_g is not None and profit_g > rev_g)
 
+        # Compute QoQ from rev_history (latest period vs previous period revenue)
+        rev_qoq = None
+        profit_qoq = None
+        if len(rev_history) >= 2:
+            # QoQ needs actual revenue values, not YoY growth rates
+            fin = t.quarterly_financials
+            if fin is not None and not fin.empty:
+                for rn in fin.index:
+                    rns = str(rn).lower()
+                    if "total revenue" in rns:
+                        qf = fin.loc[rn]
+                        qcols = sorted(qf.index, reverse=True)
+                        if len(qcols) >= 2:
+                            c0 = float(qf[qcols[0]]) if not pd.isna(qf[qcols[0]]) else None
+                            c1 = float(qf[qcols[1]]) if not pd.isna(qf[qcols[1]]) else None
+                            if c0 and c1 and c1 > 0:
+                                rev_qoq = round(c0 / c1 - 1, 4)
+                        break
+
+        report_period = rev_history[0]["year"] if rev_history else None
+
         warnings = []
         if info.get("pegRatio") is None:   warnings.append("无PEG数据")
         if info.get("forwardPE") is None:  warnings.append("无ForwardPE")
@@ -207,7 +245,9 @@ def fetch_one(ticker: str) -> dict:
             "price":            float(price) if price else None,
             "mktcap_b":         round(mktcap / 1e9, 1) if mktcap else None,
             "rev_growth_yoy":   rev_g,
+            "rev_growth_qoq":   rev_qoq,
             "profit_growth_yoy": profit_g,
+            "profit_growth_qoq": profit_qoq,
             "fwd_rev_growth":   fwd_rev_growth,
             "fwd_profit_growth": fwd_profit_growth,
             "rev_history":      rev_history,
@@ -229,6 +269,7 @@ def fetch_one(ticker: str) -> dict:
             "data_quality":     dq,
             "warnings":         warnings,
             "fetch_error":      None,
+            "report_period":    report_period,
         }
     except Exception as e:
         base["fetch_error"] = str(e)[:200]

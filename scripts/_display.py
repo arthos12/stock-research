@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""格式化输出 — 两层报告：排名总表 + 逐股详情"""
+"""格式化输出 — 两层报告：排名总表 + 逐股详情（季报版）"""
 from datetime import datetime
 
 
@@ -26,20 +26,21 @@ def _trend_arrow(trend):
 
 
 def print_summary_table(scored_stocks: list[dict]):
-    """第 1 层：排名总表"""
+    """第 1 层：排名总表（含赛道列）"""
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     print()
     print(f"= Stock Scoring Summary ({now})")
-    print("=" * 100)
-    header = (f"{'#':>3} {'Ticker':<8} {'Company':<14} {'Grade':<8} {'Score':>5}  "
+    print("=" * 110)
+    header = (f"{'#':>3} {'Ticker':<8} {'Sector':<10} {'Company':<12} {'Grade':<8} {'Score':>5}  "
               f"{'PEG':>5}  {'Rev_G':>7}  {'Prf_G':>7}  {'Margin':>7}  "
               f"{'52wPos':>7}  {'PEGFair':>9}  {'Analyst':>8}")
     print(header)
-    print("-" * 100)
+    print("-" * 110)
 
     for i, s in enumerate(scored_stocks, 1):
         ticker = s["ticker"]
-        name   = (s.get("name") or ticker)[:12]
+        sector = (s.get("sector") or "-")[:10]
+        name   = (s.get("name") or ticker)[:10]
         grade  = s.get("grade", "?")
         score  = s.get("score", 0)
         peg    = _fmt_peg(s.get("peg"))
@@ -53,7 +54,7 @@ def print_summary_table(scored_stocks: list[dict]):
         has_warn = bool(s.get("warnings"))
         warn_sym = "!" if has_warn else " "
 
-        row = (f"{i:>3} {ticker:<8} {name+warn_sym:<14} {grade:<8} {score:>5.1f}  "
+        row = (f"{i:>3} {ticker:<8} {sector:<10} {name+warn_sym:<12} {grade:<8} {score:>5.1f}  "
                f"{peg:>5}  {rev_g:>7}  {profit_g:>7}  {gm:>7}  "
                f"{hi_dist:>7}  {peg_up:>9}  {ana_up:>8}")
         print(row)
@@ -61,39 +62,43 @@ def print_summary_table(scored_stocks: list[dict]):
         for w in s.get("warnings", []):
             print(f"     {'':8} ! {w}")
 
-    print("=" * 100)
+    print("=" * 110)
     print()
 
 
 def print_detail(s: dict):
-    """第 2 层：单只股票详情"""
+    """第 2 层：单只股票详情（季报版）"""
     ticker = s["ticker"]
     name   = s.get("name") or ticker
     price  = _fmt_price(s.get("price"), "$" if s.get("market") != "A" else "Y")
     now    = datetime.now().strftime("%Y-%m-%d")
     currency = "$" if s.get("market") != "A" else "Y"
+    sector = s.get("sector", "-")
+    report_period = s.get("report_period", "")
 
     print(f"{'-'*60}")
-    print(f"{ticker}  {name}  {price}  ({now} real-time)")
+    print(f"{ticker}  {name}  {price}  ({now})")
+    print(f"{'Sector:':>8} {sector}  {'Period:':>8} {report_period}  {'Market:':>8} {s.get('market','?')}")
     print(f"{'-'*60}")
 
-    # Business growth
+    # Business growth (quarterly reports)
     history = s.get("rev_history") or []
     if history:
-        print("Revenue & Profit Growth (annual reports, recent years)")
+        print("Revenue & Profit Growth (quarterly reports, recent periods)")
         years = [h["year"] for h in history]
         rev_gs   = [_fmt_pct(h.get("rev_growth")) for h in history]
         profit_gs= [_fmt_pct(h.get("profit_growth")) for h in history]
         gms      = [_fmt_pct(h.get("gross_margin")) for h in history]
         col_w = 9
-        print(f"  {'Year':<8} " + "  ".join(f"{y:>{col_w}}" for y in years))
+        print(f"  {'Period':<8} " + "  ".join(f"{y:>{col_w}}" for y in years))
         print(f"  {'Rev_G':<8} " + "  ".join(f"{v:>{col_w}}" for v in rev_gs))
         print(f"  {'Prf_G':<8} " + "  ".join(f"{v:>{col_w}}" for v in profit_gs))
         print(f"  {'Margin':<8} " + "  ".join(f"{v:>{col_w}}" for v in gms))
         rev_latest = s.get("rev_growth_yoy")
         if rev_latest is not None:
-            label = "stable accelerate" if rev_latest > 0.15 else ("slowing" if rev_latest < 0.05 else "moderate growth")
-            print(f"  -> latest Rev_G: {_fmt_pct(rev_latest)}  {label}")
+            rev_qoq = s.get("rev_growth_qoq")
+            label = "accelerating" if rev_latest > 0.15 else ("slowing" if rev_latest < 0.05 else "moderate")
+            print(f"  -> YoY: {_fmt_pct(rev_latest)}  QoQ: {_fmt_pct(rev_qoq)}  {label}")
         print()
 
     # Capex
@@ -115,6 +120,10 @@ def print_detail(s: dict):
     fpe_str = f"Forward PE: {pe_f:.1f}x  " if pe_f else ""
     peg_str = f"PEG: {peg:.2f}" if peg else "PEG: N/A"
     print(f"  {pe_str}{fpe_str}{peg_str}")
+    mktcap = s.get("mktcap_b")
+    if mktcap:
+        unit = "Y bn" if s.get("market") == "A" else "B USD"
+        print(f"  MktCap: {currency}{mktcap:.1f}{unit}")
     if peg and s.get("price"):
         fair = s["price"] / peg
         upside = s.get("peg_upside_pct")

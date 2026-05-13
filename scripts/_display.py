@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""格式化输出 — 两层报告：排名总表 + 逐股详情"""
+from datetime import datetime
+
+
+def _fmt_pct(v, digits=0):
+    if v is None: return "N/A"
+    sign = "+" if v >= 0 else ""
+    return f"{sign}{v*100:.{digits}f}%"
+
+
+def _fmt_price(v, currency="$"):
+    if v is None: return "N/A"
+    if v >= 1000: return f"{currency}{v:,.0f}"
+    if v >= 10:   return f"{currency}{v:.2f}"
+    return f"{currency}{v:.3f}"
+
+
+def _fmt_peg(v):
+    if v is None: return " N/A"
+    return f"{v:.2f}"
+
+
+def _trend_arrow(trend):
+    return {"increasing": "+", "decreasing": "-", "stable": "="}.get(trend or "", "N/A")
+
+
+def print_summary_table(scored_stocks: list[dict]):
+    """第 1 层：排名总表"""
+    now = datetime.now().strftime("%Y-%m-%d %H:%M")
+    print()
+    print(f"= Stock Scoring Summary ({now})")
+    print("=" * 100)
+    header = (f"{'#':>3} {'Ticker':<8} {'Company':<14} {'Grade':<8} {'Score':>5}  "
+              f"{'PEG':>5}  {'Rev_G':>7}  {'Prf_G':>7}  {'Margin':>7}  "
+              f"{'52wPos':>7}  {'PEGFair':>9}  {'Analyst':>8}")
+    print(header)
+    print("-" * 100)
+
+    for i, s in enumerate(scored_stocks, 1):
+        ticker = s["ticker"]
+        name   = (s.get("name") or ticker)[:12]
+        grade  = s.get("grade", "?")
+        score  = s.get("score", 0)
+        peg    = _fmt_peg(s.get("peg"))
+        rev_g  = _fmt_pct(s.get("rev_growth_yoy"))
+        profit_g = _fmt_pct(s.get("profit_growth_yoy"))
+        gm     = _fmt_pct(s.get("gross_margin"))
+        hi_dist = _fmt_pct(s.get("from_52w_high_pct"), 1)
+        peg_up = _fmt_pct(s.get("peg_upside_pct"), 0)
+        ana_up = _fmt_pct(s.get("analyst_upside_pct"), 0)
+
+        has_warn = bool(s.get("warnings"))
+        warn_sym = "!" if has_warn else " "
+
+        row = (f"{i:>3} {ticker:<8} {name+warn_sym:<14} {grade:<8} {score:>5.1f}  "
+               f"{peg:>5}  {rev_g:>7}  {profit_g:>7}  {gm:>7}  "
+               f"{hi_dist:>7}  {peg_up:>9}  {ana_up:>8}")
+        print(row)
+
+        for w in s.get("warnings", []):
+            print(f"     {'':8} ! {w}")
+
+    print("=" * 100)
+    print()
+
+
+def print_detail(s: dict):
+    """第 2 层：单只股票详情"""
+    ticker = s["ticker"]
+    name   = s.get("name") or ticker
+    price  = _fmt_price(s.get("price"), "$" if s.get("market") != "A" else "Y")
+    now    = datetime.now().strftime("%Y-%m-%d")
+    currency = "$" if s.get("market") != "A" else "Y"
+
+    print(f"{'-'*60}")
+    print(f"{ticker}  {name}  {price}  ({now} real-time)")
+    print(f"{'-'*60}")
+
+    # Business growth
+    history = s.get("rev_history") or []
+    if history:
+        print("Revenue & Profit Growth (annual reports, recent years)")
+        years = [h["year"] for h in history]
+        rev_gs   = [_fmt_pct(h.get("rev_growth")) for h in history]
+        profit_gs= [_fmt_pct(h.get("profit_growth")) for h in history]
+        gms      = [_fmt_pct(h.get("gross_margin")) for h in history]
+        col_w = 9
+        print(f"  {'Year':<8} " + "  ".join(f"{y:>{col_w}}" for y in years))
+        print(f"  {'Rev_G':<8} " + "  ".join(f"{v:>{col_w}}" for v in rev_gs))
+        print(f"  {'Prf_G':<8} " + "  ".join(f"{v:>{col_w}}" for v in profit_gs))
+        print(f"  {'Margin':<8} " + "  ".join(f"{v:>{col_w}}" for v in gms))
+        rev_latest = s.get("rev_growth_yoy")
+        if rev_latest is not None:
+            label = "stable accelerate" if rev_latest > 0.15 else ("slowing" if rev_latest < 0.05 else "moderate growth")
+            print(f"  -> latest Rev_G: {_fmt_pct(rev_latest)}  {label}")
+        print()
+
+    # Capex
+    capex_history = s.get("capex_history") or []
+    if capex_history:
+        print("Capex Trend (expansion signal)")
+        unit = "Y bn" if s.get("market") == "A" else "B USD"
+        parts = " -> ".join(f"{h['year']}: {currency}{h['capex_b']}{unit}" for h in capex_history)
+        trend = _trend_arrow(s.get("capex_trend"))
+        print(f"  {parts}  {trend}")
+        print()
+
+    # Valuation
+    pe_t = s.get("pe_trailing")
+    pe_f = s.get("pe_forward")
+    peg  = s.get("peg")
+    print("Valuation")
+    pe_str = f"Trailing PE: {pe_t:.1f}x  " if pe_t else ""
+    fpe_str = f"Forward PE: {pe_f:.1f}x  " if pe_f else ""
+    peg_str = f"PEG: {peg:.2f}" if peg else "PEG: N/A"
+    print(f"  {pe_str}{fpe_str}{peg_str}")
+    if peg and s.get("price"):
+        fair = s["price"] / peg
+        upside = s.get("peg_upside_pct")
+        print(f"  [PEG=1 fair price] {_fmt_price(fair, currency)}  current {_fmt_price(s['price'], currency)} -> upside {_fmt_pct(upside, 0)}")
+    analyst_target = s.get("analyst_target_mean")
+    analyst_count  = s.get("analyst_count")
+    analyst_upside = s.get("analyst_upside_pct")
+    if analyst_target:
+        print(f"  [Analyst target] {_fmt_price(analyst_target, currency)} avg ({analyst_count} analysts) -> upside {_fmt_pct(analyst_upside, 0)}")
+    print()
+
+    # Market expectations (US only)
+    fwd_rev    = s.get("fwd_rev_growth")
+    fwd_profit = s.get("fwd_profit_growth")
+    rev_yoy    = s.get("rev_growth_yoy")
+    if fwd_rev is not None:
+        print("Market Expectations (Analyst)")
+        print(f"  Fwd rev growth: {_fmt_pct(fwd_rev)}  Fwd profit growth: {_fmt_pct(fwd_profit)}")
+        if rev_yoy is not None and fwd_rev is not None:
+            diff = rev_yoy - fwd_rev
+            label = "market conservative" if diff > 0.05 else ("market optimistic" if diff < -0.05 else "inline with history")
+            print(f"  Historical vs expected: history{_fmt_pct(rev_yoy)} vs fwd{_fmt_pct(fwd_rev)} -> {label}")
+        print()
+
+    # Insider signals (US only)
+    insider = s.get("insider_signal")
+    insider_net = s.get("insider_net_3m_m")
+    if insider is not None:
+        print("Insider Activity (management buy/sell)")
+        if insider == "buying":
+            print(f"  Last 3m net buy: {currency}{insider_net:.1f}M -> positive signal")
+        elif insider == "selling":
+            print(f"  Last 3m net sell: {currency}{abs(insider_net):.1f}M -> caution signal")
+        else:
+            print("  Last 3m: neutral")
+        print()
+
+
+def print_report(scored_stocks: list[dict], summary_only: bool = False):
+    sorted_stocks = sorted(scored_stocks, key=lambda x: x.get("score", 0), reverse=True)
+    print_summary_table(sorted_stocks)
+    if not summary_only:
+        for s in sorted_stocks:
+            print_detail(s)

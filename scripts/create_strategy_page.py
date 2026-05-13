@@ -2,9 +2,9 @@
 把 industry_strategy.md v2.0 创建为 Notion 页面
 父页面：Invest（33d608063a3b80cbaff9fe0a96318661）
 """
-import requests, time
-
-TOKEN   = "REDACTED_NOTION_TOKEN"
+import sys, os, requests, time
+sys.path.insert(0, "D:/project")
+from stocks_config import NOTION_TOKEN as TOKEN
 PARENT  = "33d608063a3b80cbaff9fe0a96318661"
 API     = "https://api.notion.com/v1"
 HEADERS = {

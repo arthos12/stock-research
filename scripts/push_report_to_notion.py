@@ -188,6 +188,33 @@ def build_report_blocks(r):
         blocks.append(h3("核心结论"))
         blocks.append(para(r["summary"]))
 
+    # 产品与技术
+    if r.get("products"):
+        blocks.append(h3("产品"))
+        blocks.append(para(r["products"]))
+    if r.get("technology"):
+        blocks.append(h3("技术"))
+        blocks.append(para(r["technology"]))
+    if r.get("applications"):
+        blocks.append(h3("应用场景"))
+        blocks.append(para(r["applications"]))
+
+    # 业务与客户
+    if r.get("business_volume"):
+        blocks.append(h3("业务规模"))
+        blocks.append(para(r["business_volume"]))
+    if r.get("customers"):
+        blocks.append(h3("客户"))
+        blocks.append(para(r["customers"]))
+
+    # 竞争与IPO
+    if r.get("competition"):
+        blocks.append(h3("竞争格局"))
+        blocks.append(para(r["competition"]))
+    if r.get("ipo_timeline"):
+        blocks.append(h3("IPO时间线"))
+        blocks.append(callout(r["ipo_timeline"], emoji="⏳", color="gray_background"))
+
     # 看多 / 看空
     if r.get("bull_case") or r.get("bear_case"):
         blocks.append(h3("多空辩论"))

@@ -208,6 +208,17 @@ def fetch_one(ticker: str) -> dict:
         capex_trend, capex_history = _fetch_capex(t)
         insider_signal, insider_net = _fetch_insider(t)
 
+        # K-line indicators from 1 year of daily data
+        kline = None
+        try:
+            hist = t.history(period="1y")
+            if hist is not None and not hist.empty:
+                sys.path.insert(0, "D:/project/scripts")
+                from _kline import compute_kline
+                kline = compute_kline(hist, price)
+        except Exception:
+            pass
+
         rev_g    = rev_history[0]["rev_growth"]    if rev_history else None
         profit_g = rev_history[0]["profit_growth"] if rev_history else None
         profit_quality = (rev_g is not None and profit_g is not None and profit_g > rev_g)
@@ -270,6 +281,7 @@ def fetch_one(ticker: str) -> dict:
             "warnings":         warnings,
             "fetch_error":      None,
             "report_period":    report_period,
+            "kline":            kline,
         }
     except Exception as e:
         base["fetch_error"] = str(e)[:200]

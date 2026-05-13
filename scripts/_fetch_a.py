@@ -237,6 +237,8 @@ def _fetch_price(code: str) -> dict:
         result["price_52w_low"]  = float(hist[low_col].min())
         if result["price"] and result["price_52w_high"]:
             result["from_52w_high_pct"] = round(result["price"] / result["price_52w_high"] - 1, 4)
+        # Save daily DataFrame for kline computation
+        result["_daily_df"] = hist.copy()
     except Exception:
         pass
 
@@ -280,6 +282,14 @@ def fetch_one(code: str) -> dict:
         metrics, rev_history, capex_history = _fetch_financials(code)
         price_data = _fetch_price(code)
 
+        # Compute K-line indicators from daily data
+        daily_df = price_data.pop("_daily_df", None)
+        kline = None
+        if daily_df is not None and not daily_df.empty:
+            sys.path.insert(0, "D:/project/scripts")
+            from _kline import compute_kline
+            kline = compute_kline(daily_df, price_data.get("price"))
+
         rev_g    = metrics.get("rev_growth_yoy")
         profit_g = metrics.get("profit_growth_yoy")
         profit_quality = (rev_g is not None and profit_g is not None and profit_g > rev_g)
@@ -310,6 +320,7 @@ def fetch_one(code: str) -> dict:
             "warnings":         metrics.get("warnings", []),
             "fetch_error":      None,
             "report_period":    metrics.get("report_period"),
+            "kline":            kline,
         }
     except Exception as e:
         base["fetch_error"] = str(e)[:200]

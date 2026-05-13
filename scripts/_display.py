@@ -25,6 +25,74 @@ def _trend_arrow(trend):
     return {"increasing": "+", "decreasing": "-", "stable": "="}.get(trend or "", "N/A")
 
 
+_KLINE_SIGNAL_LABELS = {
+    "golden_cross": "GOLDEN CROSS",
+    "death_cross":  "DEATH CROSS",
+    "bullish":      "bullish",
+    "bearish":      "bearish",
+    "overbought":   "OVERBOUGHT",
+    "oversold":     "OVERSOLD",
+    "uptrend":      "UP",
+    "downtrend":    "DOWN",
+    "sideways":     "SIDEWAYS",
+    "extreme_volume": "HIGH Vol",
+    "high_volume":  "high vol",
+    "normal":       "normal",
+    "low_volume":   "low vol",
+}
+
+
+def print_kline(k: dict, currency="$"):
+    """K线技术指标"""
+    if not k or not k.get("price"):
+        return
+    print("Technical Indicators (1-year daily)")
+
+    # MA line
+    ma_str = ""
+    for key, label in [("ma20", "MA20"), ("ma60", "MA60"), ("ma120", "MA120")]:
+        if k.get(key):
+            delta = k["price"] / k[key] - 1
+            sign = "+" if delta >= 0 else ""
+            ma_str += f"  {label}: {currency}{k[key]:.2f} ({sign}{delta*100:.1f}%)"
+    if ma_str:
+        print(f" {ma_str}")
+    if k.get("ma_position"):
+        print(f"  Position: {k['ma_position']}")
+
+    # MACD
+    if k.get("macd_dif") is not None:
+        sig = _KLINE_SIGNAL_LABELS.get(k.get("macd_signal", ""), k.get("macd_signal", ""))
+        print(f"  MACD: DIF={k['macd_dif']:.4f}  DEA={k['macd_dea']:.4f}  Hist={k['macd_hist']:.4f}  [{sig}]")
+
+    # RSI
+    if k.get("rsi14") is not None:
+        sig = _KLINE_SIGNAL_LABELS.get(k.get("rsi_signal", ""), "")
+        print(f"  RSI(14): {k['rsi14']:.1f}  [{sig}]")
+
+    # Bollinger
+    if k.get("boll_upper"):
+        print(f"  Bollinger(20,2): Upper={currency}{k['boll_upper']:.2f}  Mid={currency}{k['boll_mid']:.2f}  Lower={currency}{k['boll_lower']:.2f}")
+        if k.get("boll_pct_b") is not None:
+            print(f"  %B: {k['boll_pct_b']*100:.1f}%  [{k.get('boll_position','')}]")
+
+    # Volume
+    if k.get("vol_ratio") is not None:
+        sig = _KLINE_SIGNAL_LABELS.get(k.get("vol_signal", ""), "")
+        print(f"  Vol Ratio(5d/20d): {k['vol_ratio']:.2f}x  [{sig}]")
+
+    # Trend
+    trend = k.get("trend", "")
+    pct_20d = k.get("pct_20d")
+    label = _KLINE_SIGNAL_LABELS.get(trend, trend)
+    if pct_20d is not None:
+        sign = "+" if pct_20d >= 0 else ""
+        print(f"  Trend: {label}  (20d: {sign}{pct_20d*100:.1f}%)")
+    else:
+        print(f"  Trend: {label}")
+    print()
+
+
 def print_summary_table(scored_stocks: list[dict]):
     """第 1 层：排名总表（含赛道列）"""
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
@@ -134,6 +202,9 @@ def print_detail(s: dict):
     if analyst_target:
         print(f"  [Analyst target] {_fmt_price(analyst_target, currency)} avg ({analyst_count} analysts) -> upside {_fmt_pct(analyst_upside, 0)}")
     print()
+
+    # K-line technical
+    print_kline(s.get("kline"), currency)
 
     # Market expectations (US only)
     fwd_rev    = s.get("fwd_rev_growth")

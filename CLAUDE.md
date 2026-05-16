@@ -94,48 +94,63 @@ A-share + US stock investment research system. Also contains Twitter automation 
 
 ---
 
-## 投资分析 SOP
+## 个股分析 SOP
 
-**触发词**：`分析`、`选股`、`扫描`、`估值`、`赛道`、`产业`
+**触发词**：`分析`、`看看这只股票`、`XXX怎么样`
+
+### 两步流程（不需要产业扫描）
+```
+Step 1: 财务分析
+  → 工具：growth_scanner_a.py（A股）/ growth_scanner.py（美股）
+  → 指标：营收/利润增速、PEG、毛利率、ROE
+Step 2: 价格位置
+  → 工具：price_context.py
+  → 指标：距52周高点、1年涨幅、PEG位置
+  ↓
+综合判断
+```
+
+**工具：**
+- A股：`python scripts/growth_scanner_a.py --tickers 代码`
+- 美股+港股：`python scripts/growth_scanner.py --tickers 代码`
+- 价格位置：`python scripts/price_context.py 代码.SZ/.SS`
+
+**判断标准：**
+- PEG < 0.8 → 低洼
+- 距52周高点 < -10% → 有安全边际
+- PEG > 2.5 → 过热
+- 股价在历史高位（距高点 < -5%）→ 安全边际不足
+
+**数据来源：** 脚本优先，禁止从训练数据读价格
+
+---
+
+## 产业扫描 SOP
+
+**触发词**：`选股`、`扫描赛道`、`哪些赛道好`、`产业扫描`
 
 ### 三步流程
 ```
-Step 1: 产业扫描
-         ↓
-Step 2: 业绩增长筛选
-         ↓
-Step 3: 价格 + 技术分析
-         ↓
-      投资决策
+Step 1: 宏观扫描
+  → 工具：industry_scanner.py（A股）/ us_sector_scanner.py（美股）
+  → 识别结构性成长赛道，排除贵金属/军工/大宗商品
+Step 2: 业绩筛选
+  → 工具：growth_scanner.py --sector XXX
+  → 赛道内按增速/PEG排名
+Step 3: 价格位置
+  → 工具：price_context.py
+  → 找低洼标的
+  ↓
+投资决策
 ```
 
-### Step 1 — 产业扫描
-- 工具：`python scripts/industry_scanner.py`（A股）/ `python scripts/us_sector_scanner.py`（美股）
-- **排除（自动执行，不问）**：贵金属、国防军工、纯大宗商品
-- 五指标评分 ≥ 3，且需求由技术进步驱动（不可逆）
-- 识别"结构性成长"vs"周期复苏"
+**工具：**
+- A股产业扫描：`python scripts/industry_scanner.py`
+- 美股产业扫描：`python scripts/us_sector_scanner.py`
+- 美股个股排名：`python scripts/growth_scanner.py --sector AI芯片 --top 15`
 
-### Step 2 — 业绩增长筛选
-- 工具：`python scripts/growth_scanner.py`（美股+港股）/ `python scripts/growth_scanner_a.py`（A股）
-- 按营收增速、利润增速、PEG、毛利率排名
-- 自定义：`--sector AI芯片`、`--tickers NVDA,AMD`、`--top 15`
-
-### Step 3 — 价格 + 技术分析
-- 工具：`python scripts/price_context.py`
-- **估值框架**：PEG < 0.8 低洼，PEG 0.8-1.5 合理，PEG > 2.5 过热
-- 股价位置：距离52周高点多远？近1年涨幅？
-- **低洼标准**：PEG低 AND 股价不在历史高位
-- **重要**：涉及当前股价/PE/市值，必须跑脚本，不从记忆输出
-
-### 数据优先级
-1. 脚本（growth_scanner.py / growth_scanner_a.py）
-2. WebSearch 补充季报
-3. 禁止直接用新闻里的价格/年报数字
-
-### 排除规则（自动应用）
-- 贵金属/国防军工 → 一律排除
-- PEG > 2.5 → 过热跳过
-- 周期股（存储/半导体）→ 判断"结构性还是周期性"，不看PE绝对值
+**排除（自动应用，不问）：**
+- 贵金属、国防军工、纯大宗商品
 
 ---
 

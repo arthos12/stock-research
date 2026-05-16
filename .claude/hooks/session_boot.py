@@ -15,12 +15,13 @@ try:
 except Exception:
     sys.exit(0)
 
-# 投资分析 SOP 触发词
+# 个股分析 SOP 触发词
 is_stock = any(k in prompt for k in [
     "分析", "股票", "选股", "扫描", "赛道", "peg", "估值", "基本面",
     "研究", "买入", "入场", "加仓", "清仓", "建仓", "持有",
     "涨幅", "回调", "市值", "季报", "年报",
     "sector", "ticker", "industry", "earnings",
+    "怎么样", "看看", "这只",
 ])
 
 # 写代码 SOP 触发词
@@ -42,13 +43,21 @@ is_task = any(k in prompt for k in [
 hints = []
 
 if is_stock:
-    hints.append(
-        "[投资分析 SOP] 三步流程：\n"
-        "1. 产业扫描（排除贵金属/军工）→ 识别结构性成长赛道\n"
-        "2. 增长筛选（PEG/增速/毛利排名）\n"
-        "3. 价格位置（PEG<0.8 + 不在历史高点 = 低洼）\n"
-        "数据来源：脚本 > WebSearch > 禁止从训练数据读价格"
-    )
+    # 个股分析 vs 产业扫描，根据上下文判断
+    if any(k in prompt for k in ["怎么样", "看看", "这只", "分析"]):
+        hints.append(
+            "[个股分析 SOP] 两步：\n"
+            "1. 财务分析 → growth_scanner_a.py --tickers 代码\n"
+            "2. 价格位置 → price_context.py 代码.SZ\n"
+            "不需要产业扫描"
+        )
+    else:
+        hints.append(
+            "[产业扫描 SOP] 三步：\n"
+            "1. 宏观扫描 → industry_scanner.py / us_sector_scanner.py\n"
+            "2. 业绩筛选 → growth_scanner.py --sector XXX\n"
+            "3. 价格位置 → price_context.py"
+        )
 elif is_code:
     hints.append(
         "[写代码 SOP] Skill(systematic-debugging) 分析问题 → "

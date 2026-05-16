@@ -6,6 +6,79 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A-share + US stock investment research system. Also contains Twitter automation and Bitcoin mint tooling (inactive).
 
+## Session Protocol（会话启动即激活，全程自动执行）
+
+### 记忆自我更新原则
+
+**记方法，不记结果。** 以下三类事项发生变化时，立即更新对应记忆文件，不等到会话结束：
+
+| 触发事项 | 立即更新 |
+|---------|---------|
+| 写代码时发现更好的模式、约定或踩了新坑 | `memory/feedback.md` |
+| 投资分析思路、判断框架、排除原则有新认知 | `memory/project_investment_philosophy.md` |
+| PEG 阈值、估值逻辑、选股标准调整 | `memory/project_valuation_framework.md` |
+| 分析流程或工具能力边界发生变化 | `memory/workflow.md` |
+| SOP 本身需要优化 | 本文件（CLAUDE.md） |
+| 用户纠正了我的方法或表达了新偏好 | `memory/feedback.md` |
+| 做出了可验证的投资判断 | `docs/accuracy_log.md` |
+| 发现分析方法论教训 | `docs/analysis_lessons.md` |
+
+**新原则/方法发现后，先判断写到哪里：**
+
+| 问题 | 答案 | 写到哪里 |
+|------|------|---------|
+| 这条规则每次执行都该生效吗？ | 是 | **CLAUDE.md 对应约束模块** |
+| 这是背景、历史、详细推导吗？ | 是 | memory 文件 |
+| 两者都是？ | — | CLAUDE.md 写规则，memory 写原因 |
+
+**原因：memory 文件需要主动读取才生效；CLAUDE.md 每次自动注入，是唯一可靠的约束来源。重要规则只写在 memory 文件里，下次会话如果没读到，约束就失效。**
+
+每次写入时包含：① 具体是什么 ② 为什么 ③ 如何执行
+
+不存储：个股当前价格/PE/PEG（跑脚本）、任务完成记录（git log）、本次会话临时上下文。
+
+### 会话开始时加载
+
+**股票分析类任务（分析前顺序执行）：**
+```
+1. Read memory/project_investment_philosophy.md   ← 排除原则、四层框架、目标产业、供需逻辑
+2. Read memory/project_valuation_framework.md     ← PEG 阈值、低洼识别逻辑、选股标准
+3. Read docs/analysis_lessons.md 最新条目         ← 避免重复犯同样的错
+4. Run: git log --oneline -3                      ← 了解项目最近发生了什么变化
+5. Read memory/auto/atoms_*.md                    ← 自动提取的原子事实（记忆系统补充）
+```
+
+**自动记忆提取系统（memory_auto）**
+
+每次会话结束时，Stop hook 自动运行 `memory_auto.py`：
+- 读取 history.jsonl 最近 50 条
+- 用正则规则提取关键事实（排除、偏好、估值调整、工具使用等）
+- 追加写入 `memory/auto/atoms_YYYY-MM-DD.md`（L1 原子事实）
+- 生成 Mermaid 会话摘要写入 `memory/sessions/YYYY-MM-DD.md`（L0 历史）
+- 同时更新对应 memory 文件（feedback_investment_filters.md 等）
+
+**提取规则（L1 原子事实）：**
+| 模式 | 目标文件 |
+|------|---------|
+| `排除*`、`不投*`、`不要*` | feedback_investment_filters.md |
+| `PEG*阈值`、`估值*调整` | project_valuation_framework.md |
+| `用*工具`、`不用*`、`改成*` | workflow.md |
+| `偏好*`、`喜欢*`、`不要用*` | feedback.md |
+
+**写代码类任务：**
+```
+Read memory/feedback.md                           ← 用户编码偏好、约定、禁止事项
+```
+
+> **记忆路径规则（每次生效）：** 项目记忆文件全部在 `d:\project\memory\`。系统 prompt 会自动注入 `C:\Users\Administrator\.claude\projects\d--project\memory\` 作为"Claude Code 自动记忆系统"路径，这是框架维护的路径，不是本项目的记忆路径。读写本项目记忆时，直接用 `d:\project\memory\xxx.md`，不要先尝试 C 盘路径。
+
+**查看任务 / 继续上次工作：**
+```
+Read memory/project_tasks.md
+```
+
+---
+
 ### Investment workflow (三步流程)
 
 ```
@@ -48,11 +121,37 @@ Step 3: 价格 + 技术分析    →  判断当前是否处于有利进场点位
 
 ### Analysis rules (enforced)
 
-1. **Never output price/valuation claims from memory.** Always run a live data script first (`price_context.py` or yfinance query). My training data ends 2025-08.
+1. **Never output price/valuation claims from memory.** Always run a live data script first. Training data ends 2025-08.
 2. **Any statement about current price, PE, market cap, or "cheap/expensive" MUST be based on a live fetch.**
-3. **PEG is the primary valuation metric**, not absolute PE. `PEG < 0.8` = undervalued, `PEG > 2.5` = overheated.
-4. **Hard exclusions** regardless of score: precious metals (gold/silver/miners), defense/military, pure commodities. Only structural-growth industries.
-5. **周期股陷阱**：周期顶部PE最低（利润最高时市场已预期下滑）。存储、半导体等周期赛道要判断"这次是否结构性"而非看PE绝对值。
+3. **PEG is the primary valuation metric.** `PEG < 0.8` = undervalued, `PEG 0.8-1.5` = fair, `PEG > 2.5` = overheated.
+4. **Hard exclusions regardless of score:** precious metals, defense/military, pure commodities.
+5. **周期股陷阱：** 周期顶部PE最低。存储/半导体要判断"结构性还是周期性"，不看PE绝对值。
+6. **个股分析维度（自动化工具覆盖）：** 毛利率多年趋势、R&D占比、自由现金流、资本开支趋势、内威买卖、分析师预期。市占率/竞争格局/产业需求需临时搜索，不进自动化流程。
+7. **数据来源优先级（强制执行顺序）：**
+   - 第一步：跑脚本拿第一手财务+价格数据
+     - A股个股 → `python scripts/growth_scanner_a.py --tickers 代码`（⚠️ 只读年报，不含季报）
+     - 美股/港股个股 → `python scripts/growth_scanner.py --tickers TICKER`
+     - 实时价格+52周 → `python scripts/price_context.py 301666.SZ`（位置参数，不用 --tickers）
+   - 第二步：WebSearch 补充季报数据、业务背景、新闻、管理层表述、竞争格局
+   - 禁止：直接从 WebSearch 新闻里读价格或年报财务数字作为分析依据
+   - 例外①：新上市股票（上市<3个月）脚本年报数据为空，直接用 WebSearch，标注"新上市，脚本数据不足"
+   - 例外②：个股有重大季报转折（扭亏/毛利率突变），必须 WebSearch 补季报，标注"数据来源：季报/新闻"
+
+### Coding rules (enforced)
+
+1. **验证优先于声称完成。** 改完代码必须用真实数据跑一次，看到输出才算完成，不能只读代码就说"应该可以"。
+2. **不能 akshare + yfinance 同一进程。** 依赖冲突，必须分开脚本运行。
+3. **所有文件 I/O 指定 encoding="utf-8"，所有 HTTP 请求设超时（默认30s），所有 API 调用包 try/except。**
+4. **路径用正斜杠** `D:/project/data/`，不用反斜杠。Token/密钥从 stocks_config.py 读取，不硬编码。
+5. **改完脚本必须检查：** 空数据会不会崩？API 挂掉会不会静默失败？变量名还准确吗？
+6. **精简代码，不过度抽象。** 三行相似代码优于提前抽象。不加用不到的错误处理和兼容层。
+
+### Token rules (enforced)
+
+1. **回复长度匹配任务复杂度。** 简单问题直接回答，不加背景铺垫和总结尾巴。
+2. **不重复输出已知内容。** 引用已有文件时说"参见 xxx"，不把内容复写一遍。
+3. **代码改动只输出变更部分。** 大文件用注释占位 `# ... rest unchanged`，除非用户要求完整。
+4. **工具调用能并行的就并行。** 不相互依赖的读文件/搜索操作同时发起，不串行等待。
 
 ## Project structure
 
@@ -138,20 +237,6 @@ from stocks_config import NOTION_TOKEN  # or: from config import AUTH_TOKEN
 ### Data files
 Output data lives in `data/`. Scripts read/write with absolute paths (`D:/project/data/xxx`).
 
-## Investment methodology (auto-load latest, auto-update)
-
-**Before any stock analysis:**
-- Read `memory/project_investment_philosophy.md` + `project_valuation_framework.md`
-- Read latest entry in `docs/analysis_lessons.md`
-- Run `git log --oneline -3` to see recent changes（memory/ 在 .gitignore 中，方法论变更记录在 docs/analysis_lessons.md）
-- Follow the analysis flow in `docs/` if one exists for the task
-
-**After any stock analysis:**
-- New insight? → update the relevant memory file immediately
-- Wrong assumption? → fix it in memory + record lesson in `docs/analysis_lessons.md`
-- Core judgment made? → log it in `docs/accuracy_log.md` for later verification
-- Methodology changed? → `git commit -m "方法论：<what> — <why>"`
-- This ensures every new session picks up the latest thinking.
 
 ## 编码流程（Superpowers 精简版）
 
@@ -229,36 +314,6 @@ Claude stays at **sector level** — industry trends, supply/demand structure, v
 ## Task tracking
 
 Pending tasks are tracked in `memory/project_tasks.md`. When the user says "看任务", "继续任务", "做下一个", or "还有哪些没做", read that file first and pick up where we left off.
-
-## 自动更新 SOP（每次会话结束前执行）
-
-**目的**：不靠人提醒，靠流程保证。每次会话的进步都沉淀到记忆，下个会话自动加载。
-
-### 会话结束前 3 步
-
-```
-1. git diff --stat           → 看改了什么
-2. 更新对应记忆文件           → 按下方映射表
-3. git commit                 → 提交（等用户确认）
-```
-
-### 改了什么 → 更新什么（映射表）
-
-| 改动类型 | 更新目标 |
-|---------|---------|
-| 新建/修改脚本 | CLAUDE.md § Key scripts + git commit |
-| 发现数据源问题 | workflow.md 注意事项 |
-| 优化投资方法 | memory/philosophy 或 valuation + docs/analysis_lessons.md |
-| 修 bug | docs/analysis_lessons.md |
-| 完成任务 | memory/project_tasks.md |
-| 用户新偏好 | memory/feedback.md |
-| 文件增删 | memory/MEMORY.md（检查死链） |
-
-### 每 3-5 次会话额外做一次
-
-- 读一遍所有 memory 文件，检查是否有过时内容
-- 总结这段时间的方法论进化，写入 analysis_lessons.md
-- 检查 CLAUDE.md 有无过期引用（脚本路径、数据源、规则）
 
 <!-- superpowers-zh:begin (do not edit between these markers) -->
 # Superpowers-ZH 中文增强版

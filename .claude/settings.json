@@ -17,5 +17,33 @@
       "Read(C:\\Users\\Administrator\\Videos\\*)",
       "Read(C:\\Users\\Administrator\\Music\\*)"
     ]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python d:/project/.claude/hooks/session_boot.py"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python d:/project/.claude/hooks/memory_check.py"
+          },
+          {
+            "type": "command",
+            "command": "python d:/project/.claude/hooks/memory_auto.py"
+          }
+        ]
+      }
+    ]
   }
 }

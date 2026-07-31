@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>奇门遁甲月度预测报告 - 科创50 + 创业板指（2025-2027）</title>
+    <style>
+        :root {
+            --bg: #f7f8fa;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+            --hit: #10b981;
+            --half: #f59e0b;
+            --miss: #ef4444;
+            --na: #9ca3af;
+            --primary: #2563eb;
+            --warning-bg: #fffbeb;
+            --warning-border: #fbbf24;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+        header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: #fff;
+            padding: 40px 32px;
+            border-radius: 16px;
+            margin-bottom: 32px;
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.18);
+        }
+        header h1 { margin: 0 0 12px; font-size: 28px; }
+        header p { margin: 0; opacity: 0.9; font-size: 15px; }
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            border: 1px solid var(--border);
+        }
+        h2 {
+            margin: 0 0 18px;
+            font-size: 20px;
+            color: #111827;
+            border-left: 4px solid var(--primary);
+            padding-left: 12px;
+        }
+        h3 {
+            margin: 28px 0 12px;
+            font-size: 17px;
+            color: #374151;
+        }
+        p { margin: 10px 0; }
+        .muted { color: var(--muted); font-size: 14px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 14px;
+            font-size: 13px;
+        }
+        th, td {
+            padding: 10px 8px;
+            border: 1px solid var(--border);
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background: #f9fafb;
+            font-weight: 600;
+            color: #374151;
+            white-space: nowrap;
+        }
+        tr:nth-child(even) td { background: #fafafa; }
+        tr:hover td { background: #f0f7ff; }
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #fff;
+            white-space: nowrap;
+        }
+        .badge-hit { background: var(--hit); }
+        .badge-half { background: var(--half); color: #422006; }
+        .badge-miss { background: var(--miss); }
+        .badge-na { background: var(--na); }
+        .score-high { color: #047857; font-weight: 700; }
+        .score-mid { color: #b45309; font-weight: 700; }
+        .score-low { color: #b91c1c; font-weight: 700; }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-top: 16px;
+        }
+        .summary-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+            text-align: center;
+        }
+        .summary-box .value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 6px 0;
+        }
+        .summary-box .label {
+            font-size: 13px;
+            color: var(--muted);
+        }
+        .warning {
+            background: var(--warning-bg);
+            border: 1px solid var(--warning-border);
+            border-radius: 10px;
+            padding: 18px;
+            margin-top: 18px;
+        }
+        .warning strong { color: #92400e; }
+        code {
+            background: #f3f4f6;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "SFMono-Regular", Consolas, monospace;
+            font-size: 13px;
+        }
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        @media (max-width: 900px) {
+            .two-col { grid-template-columns: 1fr; }
+            th, td { padding: 10px 8px; font-size: 13px; }
+        }
+        .section-note {
+            background: #eff6ff;
+            border-left: 4px solid var(--primary);
+            padding: 14px 16px;
+            border-radius: 6px;
+            margin: 16px 0;
+            font-size: 14px;
+        }
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 40px;
+            padding-bottom: 24px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>奇门遁甲月度指数预测报告</h1>
+        <p>科创50 + 创业板指 · 2025-01 至 2026-07 回测 · 2026-08 至 2027-12 预测 · 阈值 ±2.0% · v10 默认配置（等价 v9）</p>
+    </header>
+
+    <div class="card">
+        <h2>测试策略与输出规范</h2>
+        <ul>
+            <li>方向只能用：<strong>涨 / 跌 / 横盘（方向不明）</strong>。</li>
+            <li>必须给出 <strong>0-10 评分 + rating_label</strong>。</li>
+            <li>必须给出 <strong>大致月度涨跌幅区间</strong>。</li>
+            <li>必须附 1-2 句关键信号。</li>
+        </ul>
+        <h3>rating_label → 幅度区间参考</h3>
+        <table>
+            <tr><th>rating_label</th><th>0-10 分</th><th>经验幅度区间</th><th>含义</th></tr>
+            <tr><td>强机会</td><td>9-10</td><td>+3% ~ +6% 或更高</td><td>月度明显偏强</td></tr>
+            <tr><td>机会</td><td>7-8</td><td>+1% ~ +3%</td><td>偏强但受压制</td></tr>
+            <tr><td>偏多</td><td>6</td><td>0% ~ +2%</td><td>小幅上涨或持平</td></tr>
+            <tr><td>偏多震荡</td><td>5-6</td><td>-1% ~ +2%</td><td>方向不明略偏多</td></tr>
+            <tr><td>中性震荡</td><td>5</td><td>-1.5% ~ +1.5%</td><td>无明显方向</td></tr>
+            <tr><td>偏空震荡</td><td>5</td><td>-2% ~ 0%</td><td>方向不明略偏空</td></tr>
+            <tr><td>偏空</td><td>5</td><td>-2% ~ -1%</td><td>小幅下跌</td></tr>
+            <tr><td>高风险</td><td>3-4</td><td>-3% ~ -6%</td><td>月度明显偏弱</td></tr>
+            <tr><td>强风险</td><td>1-2</td><td>-4% 以下</td><td>极强偏空</td></tr>
+        </table>
+        <p class="muted">注：幅度为历史经验区间，仅作风险偏好参考。</p>
+    </div>
+
+    <div class="card">
+        <h2>命中率汇总</h2>
+        <div class="summary-grid">
+            <div class="summary-box">
+                <div class="label">合计 综合命中率</div>
+                <div class="value">63.2%</div>
+                <div class="label">方向 82.1% (n=28)</div>
+            </div>
+            
+        <div class="summary-box">
+            <div class="label">科创50 综合命中率</div>
+            <div class="value">60.5%</div>
+            <div class="label">方向 78.6% (n=14)</div>
+        </div>
+        <div class="summary-box">
+            <div class="label">创业板指 综合命中率</div>
+            <div class="value">65.8%</div>
+            <div class="label">方向 85.7% (n=14)</div>
+        </div>
+        </div>
+        <table>
+            <tr><th>指数</th><th>综合命中率</th><th>方向准确率</th><th>HIT</th><th>HALF</th><th>MISS</th></tr>
+            <tr><td><strong>合计</strong></td><td><strong>63.2%</strong></td><td><strong>82.1%</strong></td><td><strong>23</strong></td><td><strong>2</strong></td><td><strong>11</strong></td></tr>
+            
+        <tr><td>科创50</td><td>60.5%</td><td>78.6%</td><td>11</td><td>1</td><td>6</td></tr>
+        <tr><td>创业板指</td><td>65.8%</td><td>85.7%</td><td>12</td><td>1</td><td>5</td></tr>
+        </table>
+    </div>
+
+    
+        <div class="card">
+            <h2>科创50 逐月明细（2025-01 ~ 2026-07）</h2>
+            
+            <table>
+                <tr>
+                    <th>月份</th><th>评分/标签</th><th>模型判断</th><th>幅度区间</th>
+                    <th>关键信号</th><th>实际收益</th><th>判定</th>
+                </tr>
+                
+            <tr>
+                <td>2025-01</td>
+                <td><span class="score-high">8 / 机会</span></td>
+                <td>涨</td>
+                <td>+1% ~ +3%</td>
+                <td>用神木宫对本位火宫：生；用神宫生/比和本位宫 → 涨信号增强(+0.5)；击刑：风险放大(-0.1)；日干宫震门杜(+0.0)；值符宫生用神宫(+0.5)</td>
+                <td>N/A N/A</td>
+                <td><span class="badge badge-na">N/A</span></td>
+            </tr>
+            <tr>
+                <td>2025-02</td>
+                <td><span class="score-high">8 / 机会</span></td>
+                <td>涨</td>
+                <td>+1% ~ +3%</td>
+                <td>用神土宫对本位火宫：泄；用神宫泄/耗本位宫 → 涨信号削弱(-0.5)；日干宫离门死(-0.5)；日生时(+0.3)</td>
+                <td>涨 +13.0%</td>
+                <td><span class="badge badge-hit">HIT</span></td>
+            </tr>
+            <tr>
+                <td>2025-03</td>
+                <td><span class="score-low">3 / 高风险</span></td>
+                <td>跌</td>
+                <td>-3% ~ -6%</td>
+                <td>用神水宫对本位火宫：克；用神宫克本位宫 → 偏空(-1.5)；吉门空亡：利好延迟(-0.3)；日干宫乾门景(+0.1)；值符宫生用神宫(+0.5)；日生时(+0.3)</td>
+                <td>跌 -5.2%</td>
+                <td><span class="badge badge-hit">HIT</span></td>
+            </tr>
+            <tr>
+                <td>2025-04</td>
+                <td><span class="score-mid">6 / 偏多震荡</span></td>
+                <td>横盘偏多</td>
+                <td>-1% ~ +2%</td>
+                <td>用神木宫对本位火宫：生；用神宫生/比和本位宫 → 涨信号增强(+0.5)；击刑：风险放大(-0.1)；日干宫乾门死(-0.5)；值符宫生用神宫(+0.5)；日克时(-0.5)；日干宫临死/惊/伤门且日克时/时克日：资金状态差，涨信号降级(-0.3)</td>
+                <td>横盘 -1.0%</td>
+                <td><span class="badge badge-half">HALF</span></td>
+            </tr>
+            <tr>
+                <td>2025-05</td>
+                <td><span class="score-high">8 / 机会</span></td>
+                <td>涨</td>
+                <td>+1% ~ +3%</td>
+                <td>用神木宫对本位火宫：生；用神宫生/比和本位宫 → 涨信号增强(+0.5)；击刑：风险放大(-0.1)；日干宫震门杜(+0.0)；值符宫生用神宫(+0.5)</td>
+                <td>跌 -3.5%</td>
+                <td><span class="badge badge-miss">MISS</span></td>
+            </tr>
+            <tr>
+                <td>2025-06</td>
+                <td><span class="score-high">8 / 机会</span></td>
+                <td>涨</td>
+                <td>+1% ~ +3%</td>
+                <td>用神土宫对本位火宫：泄；用神宫泄/耗本位宫 → 涨信号削弱(-0.5)；日干宫离门死(-0.5)；日生时(+0.3)</td>
+                <td>涨 +2.7%</td>
+                <td><span class="badge badge-hit">HIT</span></td>
+            </tr>
+            <tr>
+                <td>2025-07</td>
+                <td><span class="score-mid">5 / 偏空震荡</span></td>
+                <td>横盘偏空</td>
+                <td>-2% ~ 0%</td>
+                <td>用神土宫对本位火宫：泄；用神宫泄/耗本位宫 → 涨信号削弱(-0.5)；凶门迫：雪上加霜(-0.6)；日干宫离门死(-0.5)；日生时(+0.3)</td>
+                <td>涨 +4.4%</td>
+                <td><span class="badge badge-miss">MISS</span></td>
+            </tr>
+            <tr>
+                <td>2025-08</td>
+                <td><span class="score-high">7 / 机会</span></td>
+                <td>涨</td>
+                <td>+1% ~ +3%</td>
+                <td>用神木宫对本位火宫：生；用神宫生/比和本位宫 → 涨信号增强(+0.5)；吉门空亡：利好延迟 → 涨降级；吉门空亡：利好延迟(-0.3)；入墓：能量受制(-0.8)；吉门迫：过犹不及(-0.2)；日干宫艮门景(+0.1)；时克日(-0.3)</td>
+                <td>涨 +28.0%</td>
+                <td><span class="badge badge-hit">HIT</span></td>
+            </tr>
+            <tr>
+                <td>2025-09</td>
+                <td><span class="score-mid">5 / 偏空震荡</span></td>
+                <td>横盘偏空</td>
+                <td>-2% ~ 0%</td>
+                <td>用神土宫对本位火宫：泄；用神宫泄/耗本位宫 → 涨信号削弱(-0.5)；凶门空亡：利空出尽 → 跌转震荡；六合临惊门/杜门且泄耗本位：合作联动后分化(-0.3)；凶门空亡：利空出尽(+0.4)；日干宫兑门开(+0.6)；凶门空亡：利空出尽，抵消凶门/凶神负面分(+0.3)</td>
+                <td>涨 +11.5%</td>
+                <td><span class="badge badge-miss">MISS</span></td>
+            </tr>
+            <tr>
+                <td>2025-10</td>
+                <td><span class="score-mid">5 / 偏空震荡</span></td>
+                <td>横盘偏空</td>
+                <td>-2% ~ 0%</td>
+                <td>用神土宫对本位火宫：泄；用神宫泄/耗本位宫 → 涨信号削弱(-0.5)；凶门空亡：利空出尽 → 跌转震荡；六合临惊门/杜门且泄耗本位：合作联动后分化(-0.3)；凶门空亡：利空出尽(+0.4)；日干宫兑门开(+0.6)；凶门空亡：利空出尽，抵消凶门/凶神负面分(+0.3)</td>
+                <td>跌 -5.3%</td>
+                <td><span class="badge badge-miss">MISS</span></td>
+            </tr>
+            <tr>
+                <td>2025-11</td>
+                <td><span class="score-low">3 / 高风险</span></td>
+                <td>跌</td>
+                <td>-3% ~ -6%</td>
+                <td>用神水宫对本位火宫：克；用神宫克本位宫 → 偏空(-1.5)；凶门空亡：利空出尽 → 跌转震荡；凶门空亡：利空出尽(+0.4)；日干宫坎门惊(-0.2)；值符宫生用神宫(+0.5)；凶门空亡：利空出尽，抵消凶门/凶神负面分(+0.7)</td>
+                <td>跌 -6.2%</td>
+                <td><span class="badge badge-hit">HIT</span></td>
+            </tr>
+            <tr>
+                <td>2025-12</td>
+                <td><span class="score-low">3 / 高风险</span></td>
+                <td>跌</td>
+                <td>-3% ~ -6%</td>
+                <td>用神水宫对本位火宫：克；用神宫克本位宫 → 偏空(-1.5)；凶门空亡：利空出尽 → 跌转震荡；凶门空亡：利空出尽(+0.4)；日干宫坎门惊(-0.2)；值符宫生用神宫(+0.5)；凶门空亡：利空出尽，抵消凶门/凶神负面分(+0.7)</td>
+                <td>横盘 +1.3%</td>
+                <td><span class="badge badge-miss">MISS</span></td>
+            </tr>
+            <tr>
+                <td>2026-01</td>
+                <td><span class="score-high">7 / 机会</span></td>
+                <td>涨</td>
+                <td>+1% ~ +3%</td>
+                <td>用神木宫对本位火宫：生；用神宫生/比和本位宫 → 涨信号增强(+0.5)；击刑：风险放大(-0.1)；日干宫坤门伤(-0.2)；值符宫生用神宫(+0.5)；时克日(-0.3)；日干宫临死/惊/伤门且日克时/时克日：资金状态差，涨信号降级(-0.3)</td>
+                <td>涨 +12.3%</td>
+                <td><span class="badge badge-hit">HIT</span></td>
+            </tr>
+            <tr>
+                <td>2026-02</td>
+                <td><span class="score-high">8 / 机会</span></td>
+                <td>涨</td>
+                <td>+1% ~ +3%</td>
+                <td>用神土宫对本位火宫：泄；用神宫泄/耗本位宫 → 涨信号削弱(-0.5)；日干宫震门休(+0.2)；日克时(-0.5)</td>
+                <td>横盘 -1.4%</td>
+                <td><span class="badge badge-miss">MISS</span></td>
+            </tr>
+            <tr>
+                <td>2026-03</td>
+                <td><span class="score-low">3 / 高风险</span></td>
+                <td>跌</td>
+                <td>-3% ~ -6%</td>
+                <td>用神水宫对本位火宫：克；用神宫克本位宫 → 偏空(-1.5)；吉门空亡：利好延迟(-0.3)；日干宫坎门休(+0.2)；值符宫生用神宫(+0.5)</td>
+                <td>跌 -15.6%</td>
+                <td><span class="badge badge-hit">HIT</span></td>
+            </tr>
+            <tr>
+                <td>2026-04</td>
+                <td><span class="score-high">7 / 机会</span></td>
+                <td>涨</td>
+                <td>+1% ~ +3%</td>
+                <td>用神木宫对本位火宫：生；用神宫生/比和本位宫 → 涨信号增强(+0.5)；击刑：风险放大(-0.1)；日干宫坤门伤(-0.2)；值符宫生用神宫(+0.5)；时克日(-0.3)；日干宫临死/惊/伤门且日克时/时克日：资金状态差，涨信号降级(-0.3)</td>
+                <td>涨 +25.1%</td>
+                <td><span class="badge badge-hit">HIT</span></td>
+            </tr>
+            <tr>
+                <td>2026-05</td>
+                <td><span class="score-high">7 / 机会</span></td>
+                <td>涨</td>
+                <td>+1% ~ +3%</td>
+                <td>用神木宫对本位火宫：生；用神宫生/比和本位宫 → 涨信号增强(+0.5)；击刑：风险放大(-0.1)；日干宫坤门伤(-0.2)；值符宫生用神宫(+0.5)；时克日(-0.3)；日干宫临死/惊/伤门且日克时/时克日：资金状态差，涨信号降级(-0.3)</td>
+                <td>涨 +11.5%</td>
+                <td><span class="badge badge-hit">HIT</span></td>
+            </tr>
+            <tr>
+                <td>2026-06</td>
+                <td><span class="score-high">8 / 机会</span></td>
+                <td>涨</td>
+                <td>+1% ~ +3%</td>
+                <td>用神土宫对本位火宫：泄；用神宫泄/耗本位宫 → 涨信号削弱(-0.5)；日干宫震门休(+0.2)；日克时(-0.5)</td>
+                <td>涨 +26.1%</td>
+                <td><span class="badge badge-hit">HIT</span></td>
+            </tr>
+            <tr>
+                <td>2026-07</td>
+                <td><span class="score-low">4 / 高风险</span></td>
+                <td>跌</td>
+                <td>-3% ~ -6%</td>
+                <td>用神土宫对本位火宫：泄；用神宫泄/耗本位宫 → 涨信号削弱(-0.5)；凶门迫：雪上加霜(-0.6)；日干宫震门伤(-0.2)；日克时(-0.5)</td>
+                <td>跌 -22.2%</td>
+                <td><span class="badge badge-hit">HIT</span></td>
+            </tr>
+            </table>
+        </div>
+        <div class="card">
+            <h2>创业板指 逐月明细（2025-01 ~ 2026-07）</h2>
+            
+            <table>
+                <tr>
+                    <th>月份</th><th>评分/标签</th><th>模型判断</th><th>幅度区间</th>
+                    <th>关键信号</th><th>实际收益</th><th>判定</th>
+                </tr>
+                
+            <tr>
+                <td>2025-01</td>
+                <td><span class="score-high">8 / 机会</span></td>
+                <td>涨</td>
+                <td>+1% ~ +3%</td>
+                <td>用神木宫对本位火宫：生；用神宫生/比和本位宫 → 涨信号增强(+0.5)；击刑：风险放大(-0.1)；日干宫震门杜(+0.0)；值符宫生用神宫(+0.5)</td>
+                <td>N/A N/A</td>
+                <td><span class="badge badge-na">N/A</span></td>
+            </tr>
+            <tr>
+                <td>2025-02</td>
+                <td><span class="score-high">8 / 机会</span></td>
+                <td>涨</td>
+                <td>+1% ~ +3%</td>
+                <td>用神土宫对本位火宫：泄；用神宫泄/耗本位宫 → 涨信号削弱(-0.5)；日干宫离门死(-0.5)；日生时(+0.3)</td>
+                <td>涨 +5.2%</td>
+                <td><span class="badge badge-hit">HIT</span></td>
+            </tr>
+            <tr>
+                <td>2025-03</td>
+                <td><span class="score-low">3 / 高风险</span></td>
+                <td>跌</td>
+                <td>-3% ~ -6%</td>
+                <td>用神水宫对本位火宫：克；用神宫克本位宫 → 偏空(-1.5)；吉门空亡：利好延迟(-0.3)；日干宫乾门景(+0.1)；值符宫生用神宫(+0.5)；日生时(+0.3)</td>
+                <td>跌 -3.1%</td>
+                <td><span class="badge badge-hit">HIT</span></td>
+            </tr>
+            <tr>
+                <td>2025-04</td>
+                <td><span class="score-mid">6 / 偏多震荡</span></td>
+                <td>横盘偏多</td>
+                <td>-1% ~ +2%</td>
+                <td>用神木宫对本位火宫：生；用神宫生/比和本位宫 → 涨信号增强(+0.5)；击刑：风险放大(-0.1)；日干宫乾门死(-0.5)；值符宫生用神宫(+0.5)；日克时(-0.5)；日干宫临死/惊/伤门且日克时/时克日：资金状态差，涨信号降级(-0.3)</td>
+                <td>跌 -7.4%</td>
+                <td><span class="badge badge-miss">MISS</span></td>
+            </tr>
+            <tr>
+                <td>2025-05</td>
+                <td><span class="score-high">8 / 机会</span></td>
+                <td>涨</td>
+                <td>+1% ~ +3%</td>
+                <td>用神木宫对本位火宫：生；用神宫生/比和本位宫 → 涨信号增强(+0.5)；击刑：风险放大(-0.1)；日干宫震门杜(+0.0)；值符宫生用神宫(+0.5)</td>
+                <td>涨 +2.3%</td>
+                <td><span class="badge badge-hit">HIT</span></td>
+            </tr>
+            <tr>
+                <td>2025-06</td>
+                <td><span class="score-high">8 / 机会</span></td>
+                <td>涨</td>
+                <td>+1% ~ +3%</td>
+                <td>用神土宫对本位火宫：泄；用神宫泄/耗本位宫 → 涨信号削弱(-0.5)；日干宫离门死(-0.5)；日生时(+0.3)</td>
+                <td>涨 +8.0%</td>
+                <td><span class="badge badge-hit">HIT</span></td>
+            </tr>
+            <tr>
+                <td>2025-07</td>
+                <td><span class="score-mid">5 / 偏空震荡</span></td>
+                <td>横盘偏空</td>
+                <td>-2% ~ 0%</td>
+                <td>用神土宫对本位火宫：泄；用神宫泄/耗本位宫 → 涨信号削弱(-0.5)；凶门迫：雪上加霜(-0.6)；日干宫离门死(-0.5)；日生时(+0.3)</td>
+                <td>涨 +8.1%</td>
+                <td><span class="badge badge-miss">MISS</span></td>
+            </tr>
+            <tr>
+                <td>2025-08</td>
+                <td><span class="score-high">7 / 机会</span></td>
+                <td>涨</td>
+                <td>+1% ~ +3%</td>
+                <td>用神木宫对本位火宫：生；用神宫生/比和本位宫 → 涨信号增强(+0.5)；吉门空亡：利好延迟 → 涨降级；吉门空亡：利好延迟(-0.3)；入墓：能量受制(-0.8)；吉门迫：过犹不及(-0.2)；日干宫艮门景(+0.1)；时克日(-0.3)</td>
+                <td>涨 +24.1%</td>
+                <td><span class="badge badge-hit">HIT</span></td>
+            </tr>
+            <tr>
+                <td>2025-09</td>
+                <td><span class="score-mid">5 / 偏空震荡</span></td>
+                <td>横盘偏空</td>
+                <td>-2% ~ 0%</td>
+                <td>用神土宫对本位火宫：泄；用神宫泄/耗本位宫 → 涨信号削弱(-0.5)；凶门空亡：利空出尽 → 跌转震荡；六合临惊门/杜门且泄耗本位：合作联动后分化(-0.3)；凶门空亡：利空出尽(+0.4)；日干宫兑门开(+0.6)；凶门空亡：利空出尽，抵消凶门/凶神负面分(+0.3)</td>
+                <td>涨 +12.0%</td>
+                <td><span class="badge badge-miss">MISS</span></td>
+            </tr>
+            <tr>
+                <td>2025-10</td>
+                <td><span class="score-mid">5 / 偏空震荡</span></td>
+                <td>横盘偏空</td>
+                <td>-2% ~ 0%</td>
+                <td>用神土宫对本位火宫：泄；用神宫泄/耗本位宫 → 涨信号削弱(-0.5)；凶门空亡：利空出尽 → 跌转震荡；六合临惊门/杜门且泄耗本位：合作联动后分化(-0.3)；凶门空亡：利空出尽(+0.4)；日干宫兑门开(+0.6)；凶门空亡：利空出尽，抵消凶门/凶神负面分(+0.3)</td>
+                <td>横盘 -1.6%</td>
+                <td><span class="badge badge-half">HALF</span></td>
+            </tr>
+            <tr>
+                <td>2025-11</td>
+                <td><span class="score-low">3 / 高风险</span></td>
+                <td>跌</td>
+                <td>-3% ~ -6%</td>
+                <td>用神水宫对本位火宫：克；用神宫克本位宫 → 偏空(-1.5)；凶门空亡：利空出尽 → 跌转震荡；凶门空亡：利空出尽(+0.4)；日干宫坎门惊(-0.2)；值符宫生用神宫(+0.5)；凶门空亡：利空出尽，抵消凶门/凶神负面分(+0.7)</td>
+                <td>跌 -4.2%</td>
+                <td><span class="badge badge-hit">HIT</span></td>
+            </tr>
+            <tr>
+                <td>2025-12</td>
+                <td><span class="score-low">3 / 高风险</span></td>
+                <td>跌</td>
+                <td>-3% ~ -6%</td>
+                <td>用神水宫对本位火宫：克；用神宫克本位宫 → 偏空(-1.5)；凶门空亡：利空出尽 → 跌转震荡；凶门空亡：利空出尽(+0.4)；日干宫坎门惊(-0.2)；值符宫生用神宫(+0.5)；凶门空亡：利空出尽，抵消凶门/凶神负面分(+0.7)</td>
+                <td>涨 +4.9%</td>
+                <td><span class="badge badge-miss">MISS</span></td>
+            </tr>
+            <tr>
+                <td>2026-01</td>
+                <td><span class="score-high">7 / 机会</span></td>
+                <td>涨</td>
+                <td>+1% ~ +3%</td>
+                <td>用神木宫对本位火宫：生；用神宫生/比和本位宫 → 涨信号增强(+0.5)；击刑：风险放大(-0.1)；日干宫坤门伤(-0.2)；值符宫生用神宫(+0.5)；时克日(-0.3)；日干宫临死/惊/伤门且日克时/时克日：资金状态差，涨信号降级(-0.3)</td>
+                <td>涨 +4.5%</td>
+                <td><span class="badge badge-hit">HIT</span></td>
+            </tr>
+            <tr>
+                <td>2026-02</td>
+                <td><span class="score-high">8 / 机会</span></td>
+                <td>涨</td>
+                <td>+1% ~ +3%</td>
+                <td>用神土宫对本位火宫：泄；用神宫泄/耗本位宫 → 涨信号削弱(-0.5)；日干宫震门休(+0.2)；日克时(-0.5)</td>
+                <td>横盘 -1.1%</td>
+                <td><span class="badge badge-miss">MISS</span></td>
+            </tr>
+            <tr>
+                <td>2026-03</td>
+                <td><span class="score-low">3 / 高风险</span></td>
+                <td>跌</td>
+                <td>-3% ~ -6%</td>
+                <td>用神水宫对本位火宫：克；用神宫克本位宫 → 偏空(-1.5)；吉门空亡：利好延迟(-0.3)；日干宫坎门休(+0.2)；值符宫生用神宫(+0.5)</td>
+                <td>跌 -3.8%</td>
+                <td><span class="badge badge-hit">HIT</span></td>
+            </tr>
+            <tr>
+                <td>2026-04</td>
+                <td><span class="score-high">7 / 机会</span></td>
+                <td>涨</td>
+                <td>+1% ~ +3%</td>
+                <td>用神木宫对本位火宫：生；用神宫生/比和本位宫 → 涨信号增强(+0.5)；击刑：风险放大(-0.1)；日干宫坤门伤(-0.2)；值符宫生用神宫(+0.5)；时克日(-0.3)；日干宫临死/惊/伤门且日克时/时克日：资金状态差，涨信号降级(-0.3)</td>
+                <td>涨 +15.5%</td>
+                <td><span class="badge badge-hit">HIT</span></td>
+            </tr>
+            <tr>
+                <td>2026-05</td>
+                <td><span class="score-high">7 / 机会</span></td>
+                <td>涨</td>
+                <td>+1% ~ +3%</td>
+                <td>用神木宫对本位火宫：生；用神宫生/比和本位宫 → 涨信号增强(+0.5)；击刑：风险放大(-0.1)；日干宫坤门伤(-0.2)；值符宫生用神宫(+0.5)；时克日(-0.3)；日干宫临死/惊/伤门且日克时/时克日：资金状态差，涨信号降级(-0.3)</td>
+                <td>涨 +9.8%</td>
+                <td><span class="badge badge-hit">HIT</span></td>
+            </tr>
+            <tr>
+                <td>2026-06</td>
+                <td><span class="score-high">8 / 机会</span></td>
+                <td>涨</td>
+                <td>+1% ~ +3%</td>
+                <td>用神土宫对本位火宫：泄；用神宫泄/耗本位宫 → 涨信号削弱(-0.5)；日干宫震门休(+0.2)；日克时(-0.5)</td>
+                <td>涨 +7.6%</td>
+                <td><span class="badge badge-hit">HIT</span></td>
+            </tr>
+            <tr>
+                <td>2026-07</td>
+                <td><span class="score-low">4 / 高风险</span></td>
+                <td>跌</td>
+                <td>-3% ~ -6%</td>
+                <td>用神土宫对本位火宫：泄；用神宫泄/耗本位宫 → 涨信号削弱(-0.5)；凶门迫：雪上加霜(-0.6)；日干宫震门伤(-0.2)；日克时(-0.5)</td>
+                <td>跌 -20.7%</td>
+                <td><span class="badge badge-hit">HIT</span></td>
+            </tr>
+            </table>
+        </div>
+
+    
+
+    <div class="card">
+        <h2>主要问题分析</h2>
+        <table>
+            <tr><th>问题</th><th>说明</th></tr>
+            <tr><td>假多（预测涨实际跌）</td><td>1 次</td></tr>
+            <tr><td>假空（预测跌实际涨）</td><td>1 次</td></tr>
+            <tr><td>横盘误判为方向</td><td>6 次</td></tr>
+            <tr><td>方向误判为横盘</td><td>3 次</td></tr>
+        </table>
+        <h3>分用神宫五行命中率</h3>
+        <table>
+            <tr><th>用神宫五行</th><th>综合命中率</th><th>HIT</th><th>HALF</th><th>MISS</th></tr>
+            
+        <tr><td>土宫</td><td>53.1%</td><td>8</td><td>1</td><td>7</td></tr>
+        <tr><td>木宫</td><td>67.9%</td><td>9</td><td>1</td><td>4</td></tr>
+        <tr><td>水宫</td><td>75.0%</td><td>6</td><td>0</td><td>2</td></tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>校验提醒</h2>
+        <div class="warning">
+            <strong>重要声明：</strong>以上术数输出仅作<strong>风险偏好参考</strong>，不可单独交易。
+        </div>
+        <ul>
+            <li>科创50/创业板指 输出方向判断，但命中率仍仅作风险偏好参考。</li>
+            <li>模型命中率不满足交易信号标准，请勿直接用于仓位决策。</li>
+        </ul>
+    </div>
+
+    <footer>
+        报告生成时间：2026-07-31 16:26 · 生成脚本：scripts/generate_qimen_html_report.py
+    </footer>
+</div>
+</body>
+</html>

@@ -144,7 +144,7 @@ a{color:var(--indigo);text-decoration:none}
 <header class="hd">
   <img id="logo" src="assets/zhixing-logo-h-light.svg" alt="知行 KnowAct">
   <div>
-    <div class="sub" id="dateLine" style="align-self:center"></div>
+    <div style="font-size:15px;font-weight:700;line-height:1.2">知行 <span style="font-weight:400;color:var(--text-dim);font-size:12px">KnowAct</span></div>
   </div>
   <div class="sp"></div>
   <div class="ai-dot" id="aiDot" title="AI 状态"></div>
@@ -161,15 +161,25 @@ a{color:var(--indigo);text-decoration:none}
     <div class="s"><div class="n" id="stOpen">0</div><div class="l">待定事项</div></div>
   </div>
   <div class="card">
-    <h3>日课 <span class="tag">自己的清单 · 打勾即完成</span></h3>
+    <h3>日课 <span class="tag">每天例行 · 打卡</span></h3>
     <div id="mustList"></div>
-    <div class="krow" style="margin-top:10px"><input id="mustNew" placeholder="添加日课项，如：冥想 10min"><button class="btn sm" onclick="addMust()">添加</button></div>
+    <div class="krow" style="margin-top:10px"><input id="mustNew" placeholder="添加打卡项，如：冥想 10min"><button class="btn sm" onclick="addMust()">添加</button></div>
     <div class="hint" style="margin-top:8px">碎片里说「每天要做 XX」AI 归位时也会帮你加进来。</div>
   </div>
   <div class="card">
-    <h3>想到就说 <span class="tag indigo">碎片直发 · 不用整理</span></h3>
-    <div class="krow"><input id="quickTxt" placeholder="语音/打字丢进来，AI 负责归位"><button class="mic" data-tq="quickTxt"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8"/></svg></button></div>
-    <div class="btnrow"><button class="btn sm pri" onclick="addInboxFrom('#quickTxt')">丢进收件箱</button></div>
+    <h3>任务 <span class="tag red">今日要做的</span></h3>
+    <div class="stat" style="margin-bottom:6px">
+      <div class="s"><div class="n" style="color:var(--red)" id="tnHigh">0</div><div class="l">🔴 重点</div></div>
+      <div class="s"><div class="n" style="color:var(--amber)" id="tnMid">0</div><div class="l">🟡 一般</div></div>
+      <div class="s"><div class="n" id="tnWait">0</div><div class="l">等用户</div></div>
+      <div class="s"><div class="n" id="tnDoing">0</div><div class="l">进行中</div></div>
+    </div>
+    <div id="taskList"></div>
+  </div>
+  <div class="card">
+    <h3>待定事项 <span class="tag">要决定的事 · 周日一次定</span></h3>
+    <div class="krow"><input id="decNew" placeholder="如：Apple 开发者账号买不买"><button class="btn sm" onclick="addDecide()">加入</button></div>
+    <div id="decideList" style="margin-top:6px"></div>
   </div>
 </section>
 
@@ -189,6 +199,10 @@ a{color:var(--indigo);text-decoration:none}
     <div id="inboxList" style="margin-top:8px"></div>
   </div>
   <div class="card">
+    <h3>➕ 新认知 <span class="tag">手动输入</span></h3>
+    <div class="krow"><input id="entryNew" placeholder="一条认知 / 原则，一句话也行"><button class="btn sm pri" onclick="addEntry()">加入</button></div>
+  </div>
+  <div class="card">
     <h3>🌳 固化照做 <span class="tag green">做什么 / 不做什么</span></h3>
     <div id="solidList"></div>
   </div>
@@ -199,23 +213,6 @@ a{color:var(--indigo);text-decoration:none}
   <div class="card">
     <h3>🌱 种子</h3>
     <div id="seedList"></div>
-  </div>
-</section>
-
-<!-- 任务 -->
-<section class="view" id="v-task">
-  <div class="vh"><h2>任务</h2><div class="meta">评级跟进</div></div>
-  <div class="stat">
-    <div class="s"><div class="n" style="color:var(--red)" id="tnHigh">0</div><div class="l">🔴 重点</div></div>
-    <div class="s"><div class="n" style="color:var(--amber)" id="tnMid">0</div><div class="l">🟡 一般</div></div>
-    <div class="s"><div class="n" id="tnWait">0</div><div class="l">等用户</div></div>
-    <div class="s"><div class="n" id="tnDoing">0</div><div class="l">进行中</div></div>
-  </div>
-  <div id="taskList"></div>
-  <div class="card">
-    <h3>待定事项 <span class="tag">想到决定就丢进来 · 周日一次定</span></h3>
-    <div class="krow"><input id="decNew" placeholder="如：Apple 开发者账号买不买"><button class="btn sm" onclick="addDecide()">加入</button></div>
-    <div id="decideList" style="margin-top:6px"></div>
   </div>
 </section>
 
@@ -259,7 +256,6 @@ a{color:var(--indigo);text-decoration:none}
 <nav class="tabbar" id="tabbar">
   <button class="on" data-v="today"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>今日</button>
   <button data-v="cog"><svg class="ic" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>认知</button>
-  <button data-v="task"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 5.5 5 6.5 6.5 4.5M4 11.5 5 12.5 6.5 10.5M4 17.5 5 18.5 6.5 16.5"/></svg>任务</button>
   <button data-v="calib"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 1 9-9M12 12l4-4M19 16h4M21 14v4"/></svg>校准</button>
 </nav>
 
@@ -414,7 +410,7 @@ function renderToday(){const d=today();
  const box='<svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>';
  $("#mustList").innerHTML=db.must.map(m=>{const on=d.done.includes(m.id);
   return `<div class="chk ${on?"done":""}" onclick="toggleMust('${m.id}')"><div class="box">${box}</div><div class="t">${esc(m.text)}</div><button class="xbtn" onclick="event.stopPropagation();delMust('${m.id}')">✕</button></div>`;}).join("")
-  ||`<div class="empty">还没有日课项<br>在下面添加，或让 AI 从碎片里帮你加</div>`;
+  ||`<div class="empty">还没有打卡项<br>在下面添加，或让 AI 从碎片里帮你加</div>`;
  const done=db.must.filter(m=>d.done.includes(m.id)).length;
  $("#stDone").textContent=done+"/"+db.must.length;
  $("#stInbox").textContent=db.inbox.filter(i=>i.status==="pending").length;
@@ -422,7 +418,7 @@ function renderToday(){const d=today();
 function toggleMust(id){const d=today();const i=d.done.indexOf(id);
  if(i>=0)d.done.splice(i,1);else d.done.push(id);save();renderToday();}
 function addMust(){const el=$("#mustNew");const t=el.value.trim();if(!t)return toast("先写点什么");
- db.must.push({id:uid(),text:t});el.value="";save();renderToday();toast("已加入日课");}
+ db.must.push({id:uid(),text:t});el.value="";save();renderToday();toast("已加入打卡");}
 function delMust(id){db.must=db.must.filter(m=>m.id!==id);save();renderToday();}
 
 /* ---------- 认知 ---------- */
@@ -433,12 +429,25 @@ function renderCog(){const es=db.entries;
  $("#cnSeed").textContent=es.filter(e=>e.state==="seed").length;
  $("#cnInbox").textContent=db.inbox.filter(i=>i.status==="pending").length;
  $("#cogMeta").textContent="条目 "+es.length+" · 升级 "+es.reduce((a,e)=>a+(e.ups||[]).length,0)+" 次";
- const card=e=>`<div class="e-card"><div class="top"><span class="tag indigo">${e.no||""}</span><span class="tag">${ST[e.state]}</span><span style="flex:1"></span>${e.state!=="solid"?`<button class="btn sm" onclick="solidify('${e.id}')">固化🌳</button>`:""}</div><div class="tx">${esc(e.text)}</div>${e.ups&&e.ups.length?`<div class="ups">${e.ups.map(u=>`<div class="u"><b>${u.date}</b>${esc(u.note)}</div>`).join("")}</div>`:""}<div class="meta">${e.src||""} · ${e.ctime}</div></div>`;
+ const card=e=>`<div class="e-card"><div class="top"><span class="tag indigo">${e.no||""}</span><span class="tag">${ST[e.state]}</span><span style="flex:1"></span><button class="btn sm" onclick="entryEdit('${e.id}')">编辑</button><button class="btn sm" onclick="entryUp('${e.id}')">升级</button>${e.state!=="solid"?`<button class="btn sm" onclick="solidify('${e.id}')">固化🌳</button>`:""}<button class="btn sm danger" onclick="entryDel('${e.id}')">删</button></div><div class="tx">${esc(e.text)}</div>${e.ups&&e.ups.length?`<div class="ups">${e.ups.map(u=>`<div class="u"><b>${u.date}</b>${esc(u.note)}</div>`).join("")}</div>`:""}<div class="meta">${e.src||""} · ${e.ctime}</div></div>`;
  $("#solidList").innerHTML=es.filter(e=>e.state==="solid").map(card).join("")||`<div class="empty">还没有固化认知<br>🌿 消化中的条目点「固化」</div>`;
  $("#digestList").innerHTML=es.filter(e=>e.state==="digest").map(card).join("")||`<div class="empty">没有消化中的条目</div>`;
  $("#seedList").innerHTML=es.filter(e=>e.state==="seed").map(card).join("")||`<div class="empty">没有种子</div>`;
  $("#inboxList").innerHTML=db.inbox.slice().reverse().slice(0,20).map(i=>`<div class="ibx"><div class="tx" style="${i.status==="done"?"opacity:.5":""}">${esc(i.text)}</div><div class="dt">${i.date}<br>${i.status==="done"?"已归位":"待处理"}</div><button class="xbtn" onclick="delInbox('${i.id}')">✕</button></div>`).join("")||`<div class="empty">收件箱是空的<br>想到什么丢什么，碎片也算</div>`;}
 function solidify(id){const e=db.entries.find(x=>x.id===id);if(!e)return;e.state="solid";save();renderCog();toast(e.no+" 已固化 🌳 拿来照做");}
+function addEntry(){const el=$("#entryNew");const t=el.value.trim();if(!t)return toast("先写点什么");
+ db.entries.push({id:uid(),no:"C"+(db.entries.length+1),state:"seed",src:"手动 "+DAYK(),ctime:DAYK(),text:t,ups:[]});
+ el.value="";save();renderCog();toast("已加入种子 🌱");}
+function entryEdit(id){const e=db.entries.find(x=>x.id===id);if(!e)return;
+ const t=prompt("修改认知",e.text);if(t==null)return;const v=t.trim();if(!v)return toast("不能为空");
+ e.text=v;save();renderCog();toast("已修改");}
+function entryUp(id){const e=db.entries.find(x=>x.id===id);if(!e)return;
+ const t=prompt("升级记录：这次多了什么新认识？","");if(t==null)return;const v=t.trim();if(!v)return;
+ e.ups=e.ups||[];e.ups.push({date:DAYK(),note:v});if(e.state==="seed")e.state="digest";
+ save();renderCog();toast("已升级 🌿");}
+function entryDel(id){const e=db.entries.find(x=>x.id===id);if(!e)return;
+ if(!confirm("删除「"+e.text.slice(0,24)+"」？"))return;
+ db.entries=db.entries.filter(x=>x.id!==id);save();renderCog();toast("已删除");}
 function addInboxFrom(sel){const el=$(sel);const t=el.value.trim();if(!t)return toast("先写点什么");
  addInboxSilent(t);el.value="";renderCog();renderToday();toast("已入收件箱 📥");}
 function addInboxSilent(t){db.inbox.push({id:uid(),text:t,date:DAYK(),status:"pending"});save();}
@@ -453,7 +462,7 @@ function renderTask(){const ts=db.tasks;
  const R={high:'<span class="tag red">重点</span>',mid:'<span class="tag amber">一般</span>',low:'<span class="tag">不重要</span>'};
  const S={todo:"待启动",doing:"进行中",wait:"等用户",done:"已完成"};
  const order={high:0,mid:1,low:2};
- $("#taskList").innerHTML=`<div class="card">`+ts.slice().sort((a,b)=>order[a.rating]-order[b.rating]).map(t=>`<div class="row"><div style="flex:1"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b style="font-size:14px">【${t.no}】</b>${R[t.rating]}<span class="tag ${t.status==="wait"?"amber":t.status==="doing"?"indigo":""}">${S[t.status]}</span></div><div class="d" style="margin-top:3px">${esc(t.title)}</div><div class="d">下一步：${esc(t.next||"—")}</div></div></div>`).join("")+`</div>`;
+ $("#taskList").innerHTML=ts.slice().sort((a,b)=>order[a.rating]-order[b.rating]).map(t=>`<div class="row"><div style="flex:1"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b style="font-size:14px">【${t.no}】</b>${R[t.rating]}<span class="tag ${t.status==="wait"?"amber":t.status==="doing"?"indigo":""}">${S[t.status]}</span></div><div class="d" style="margin-top:3px">${esc(t.title)}</div><div class="d">下一步：${esc(t.next||"—")}</div></div></div>`).join("")||`<div class="empty">没有任务<br>碎片里说「要做 XX」AI 归位时帮你加</div>`;
  renderDecideInto("#decideList");}
 function addDecide(){const el=$("#decNew");const t=el.value.trim();if(!t)return toast("先写点什么");
  db.decide.push({id:uid(),title:t});el.value="";save();renderTask();renderToday();toast("已加入待定");}
@@ -480,8 +489,7 @@ function renderCalib(){$("#calibMeta").textContent=WK()+" · "+MODENAME[db.mode]
  $("#calibHist").innerHTML=db.calib.slice(-4).reverse().map(c=>`<div class="row"><div class="t" style="font-size:12.5px">${c.week} · 净值 ${esc(c.nav)||"—"} · 执行率 ${esc(c.exec)||"—"} · 盲区复犯 ${esc(c.blind)||"—"}</div></div>`).join("");
  renderDecideInto("#calibDecide");
  const cur=db.calib.find(c=>c.week===WK());
- if(cur){$("#cbNav").value=cur.nav||"";$("#cbExec").value=cur.exec||"";$("#cbBlind").value=cur.blind||"";}
- $("#dateLine").textContent=DAYK()+" · "+MODENAME[db.mode]+" · 本地优先";}
+ if(cur){$("#cbNav").value=cur.nav||"";$("#cbExec").value=cur.exec||"";$("#cbBlind").value=cur.blind||"";}}
 function toggleMs(k){const w=week();w.ms[k]=w.ms[k]?0:1;save();renderCalib();}
 $("#modeSeg").addEventListener("click",e=>{const o=e.target.closest(".opt");if(!o)return;
  db.mode=o.dataset.m;save();renderCalib();renderToday();toast("已切"+MODENAME[db.mode]);});
@@ -594,7 +602,6 @@ $$(".mic").forEach(b=>b.addEventListener("click",()=>{
 
 /* ---------- init ---------- */
 function renderAll(){renderToday();renderCog();renderTask();renderCalib();}
-$("#dateLine").textContent=DAYK()+" · "+MODENAME[db.mode]+" · 本地优先";
 applyTheme();renderAll();syncSet();
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(()=>{});}
 </script>

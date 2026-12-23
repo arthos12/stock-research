@@ -21,7 +21,7 @@ BITDGE_TC = os.path.abspath(os.path.join(HERE, "..", "..", "bitdge", "android", 
 TC = os.environ.get("ZHIXING_TC") or BITDGE_TC
 OUT = os.path.join(APP, "build")
 
-VERSION = "0.2.0"
+VERSION = "0.2.3"
 
 JDK = os.environ.get("ZHIXING_JDK") or os.path.join(TC, "jdk17", "jdk-17.0.21.1+2")
 SDK = os.environ.get("ZHIXING_SDK") or os.path.join(TC, "sdk")

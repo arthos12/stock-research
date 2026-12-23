@@ -27,13 +27,14 @@ jobs:
       - name: 安装依赖 + cap sync ios
         run: |
           cd zhixing
-          npm ci || npm install
+          npm ci
           npx cap sync ios
 
-      - name: CocoaPods
+      # Capacitor 9 = SPM 工程，无 Podfile；解析包依赖即可
+      - name: 解析 SPM 依赖
         run: |
           cd zhixing/ios/App
-          pod install
+          xcodebuild -workspace App.xcworkspace -scheme App -resolvePackageDependencies
 
       - name: xcodebuild 免签名编译（generic iOS device）
         run: |

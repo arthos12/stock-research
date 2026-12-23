@@ -32,3 +32,4 @@ python -m http.server 8899 --directory D:/project/zhixing
 ## 验收
 
 2026-12-23 v0.1：Playwright 390×844 全 Tab 点击 + 录入 + 设置 + 双主题，**0 pageerror**；localStorage 持久化实测通过（截图 `data/tmp/verify-zx-*.png`）。
+- iOS 侧载链：Actions 构建无签名 IPA（macos runner）→ Sideloadly + 免费 Apple ID 安装

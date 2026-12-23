@@ -15,12 +15,10 @@
   --bg-base:#0f1419; --bg-card:#1a2029; --bg-hover:#232b36; --bg-elev:#262f3d; --bg-inset:#141a22;
   --text-primary:#f8fafc; --text-secondary:#94a3b8; --text-dim:#64748b;
   --border:#2a3340; --border-soft:#212a36;
-  --up:#f43f5e; --down:#10b981;
   --indigo:#818cf8; --indigo-bg:rgba(129,140,248,.14);
   --amber:#f59e0b; --amber-bg:rgba(245,158,11,.14);
   --green:#34d399; --green-bg:rgba(52,211,153,.13);
   --red:#ef4444; --red-bg:rgba(239,68,68,.13);
-  --sky:#38bdf8; --sky-bg:rgba(56,189,248,.14);
   --grad-brand:linear-gradient(135deg,#6366f1,#8b5cf6);
   --shadow:0 8px 24px rgba(0,0,0,.35);
 }
@@ -28,12 +26,10 @@
   --bg-base:#f6f7f9; --bg-card:#ffffff; --bg-hover:#eef1f5; --bg-elev:#ffffff; --bg-inset:#eceff3;
   --text-primary:#17202b; --text-secondary:#4b5a6e; --text-dim:#8a97a8;
   --border:#dfe4ea; --border-soft:#e8ecf1;
-  --up:#e11d48; --down:#059669;
   --indigo:#4f46e5; --indigo-bg:rgba(79,70,229,.09);
   --amber:#b45309; --amber-bg:rgba(180,83,9,.10);
   --green:#059669; --green-bg:rgba(5,150,105,.10);
   --red:#dc2626; --red-bg:rgba(220,38,38,.08);
-  --sky:#0284c7; --sky-bg:rgba(2,132,199,.09);
   --grad-brand:linear-gradient(135deg,#6366f1,#8b5cf6);
   --shadow:0 8px 24px rgba(15,23,42,.10);
 }
@@ -43,7 +39,6 @@ body{background:var(--bg-base);color:var(--text-primary);font-family:-apple-syst
 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 input,textarea,select{font:inherit;color:var(--text-primary);background:var(--bg-inset);border:1px solid var(--border);border-radius:10px;padding:10px 12px;width:100%;outline:none}
 input:focus,textarea:focus{border-color:var(--indigo)}
-textarea{resize:vertical;min-height:64px}
 a{color:var(--indigo);text-decoration:none}
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
@@ -71,7 +66,6 @@ a{color:var(--indigo);text-decoration:none}
 .tag.amber{background:var(--amber-bg);color:var(--amber)}
 .tag.green{background:var(--green-bg);color:var(--green)}
 .tag.red{background:var(--red-bg);color:var(--red)}
-.tag.sky{background:var(--sky-bg);color:var(--sky)}
 .row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--border-soft)}
 .row:first-of-type{border-top:none}
 .row .t{flex:1;font-size:14px}
@@ -82,6 +76,8 @@ a{color:var(--indigo);text-decoration:none}
 .btn.sm{padding:5px 10px;font-size:12px;border-radius:8px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.xbtn{flex:none;width:26px;height:26px;border-radius:50%;color:var(--text-dim);font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center}
+.xbtn:active{background:var(--red-bg);color:var(--red)}
 
 /* check items */
 .chk{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--border-soft);cursor:pointer}
@@ -90,7 +86,6 @@ a{color:var(--indigo);text-decoration:none}
 .chk.done .box{background:var(--green);border-color:var(--green);color:#fff}
 .chk.done .t{color:var(--text-dim);text-decoration:line-through}
 .chk .t{flex:1;font-size:14.5px}
-.chk .tm{font-size:11.5px;color:var(--text-dim)}
 
 /* entries */
 .e-card{background:var(--bg-card);border:1px solid var(--border-soft);border-radius:14px;padding:13px 14px;margin-bottom:10px}
@@ -105,7 +100,7 @@ a{color:var(--indigo);text-decoration:none}
 .ibx{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--border-soft)}
 .ibx:first-of-type{border-top:none}
 .ibx .tx{flex:1;font-size:14px;line-height:1.5}
-.ibx .dt{font-size:11px;color:var(--text-dim)}
+.ibx .dt{font-size:11px;color:var(--text-dim);flex:none;text-align:right}
 
 /* tabs */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:color-mix(in srgb,var(--bg-card) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--border-soft);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
@@ -132,28 +127,24 @@ a{color:var(--indigo);text-decoration:none}
 .stat .s{flex:1;background:var(--bg-card);border:1px solid var(--border-soft);border-radius:14px;padding:12px;text-align:center}
 .stat .s .n{font-size:20px;font-weight:700}
 .stat .s .l{font-size:11px;color:var(--text-dim);margin-top:2px}
-.wk{width:100%;border-collapse:collapse;font-size:12.5px}
-.wk td,.wk th{padding:8px 6px;border-top:1px solid var(--border-soft);text-align:left;vertical-align:top}
-.wk th{color:var(--text-dim);font-weight:500;font-size:11.5px}
-.wk .day{color:var(--text-dim);white-space:nowrap}
-.empty{text-align:center;color:var(--text-dim);font-size:13px;padding:26px 10px;line-height:1.8}
-.mic{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--indigo-bg);color:var(--indigo);flex:none}
+.empty{text-align:center;color:var(--text-dim);font-size:13px;padding:22px 10px;line-height:1.8}
+.mic{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--indigo-bg);color:var(--indigo);flex:none}
 .mic.rec{background:var(--red-bg);color:var(--red);animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.5}}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--bg-elev);border:1px solid var(--border);padding:10px 18px;border-radius:99px;font-size:13px;opacity:0;transition:all .25s;z-index:99;box-shadow:var(--shadow);pointer-events:none;max-width:86vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-.okline{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--text-secondary);padding:6px 0}
-.okline input{width:auto}
-.ms-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--border-soft);font-size:14px}
+.ms-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--border-soft);font-size:14px;cursor:pointer}
 .ms-row:first-of-type{border-top:none}
+.ms-row .box{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex:none;color:transparent}
+.ms-row.done .box{background:var(--green);border-color:var(--green);color:#fff}
+.ms-row.done .t{color:var(--text-dim);text-decoration:line-through}
 </style>
 </head>
 <body>
 <header class="hd">
   <img id="logo" src="assets/zhixing-logo-h-light.svg" alt="知行 KnowAct">
   <div>
-    <div style="font-size:15px;font-weight:700;line-height:1.2">知行 <span style="font-weight:400;color:var(--text-dim);font-size:12px">KnowAct</span></div>
-    <div class="sub" id="dateLine"></div>
+    <div class="sub" id="dateLine" style="align-self:center"></div>
   </div>
   <div class="sp"></div>
   <div class="ai-dot" id="aiDot" title="AI 状态"></div>
@@ -161,35 +152,24 @@ a{color:var(--indigo);text-decoration:none}
 </header>
 
 <main>
-<!-- 今日 -->
+<!-- 今日：打卡 + 碎片直发 -->
 <section class="view on" id="v-today">
   <div class="vh"><h2>今日</h2><div class="meta" id="todayMeta"></div></div>
   <div class="stat">
-    <div class="s"><div class="n" id="stDone">0/4</div><div class="l">必做完成</div></div>
-    <div class="s"><div class="n" id="stJudge">—</div><div class="l">判断记录</div></div>
-    <div class="s"><div class="n" id="stThree">0/3</div><div class="l">认知三问</div></div>
-    <div class="s"><div class="n" id="stOpen">0</div><div class="l">待拍板</div></div>
+    <div class="s"><div class="n" id="stDone">0/0</div><div class="l">打卡</div></div>
+    <div class="s"><div class="n" id="stInbox">0</div><div class="l">收件箱待处理</div></div>
+    <div class="s"><div class="n" id="stOpen">0</div><div class="l">待定事项</div></div>
   </div>
   <div class="card">
-    <h3>必做清单 <span class="tag">恒 4 件 · 打勾即完成</span></h3>
+    <h3>日课 <span class="tag">自己的清单 · 打勾即完成</span></h3>
     <div id="mustList"></div>
+    <div class="krow" style="margin-top:10px"><input id="mustNew" placeholder="添加日课项，如：冥想 10min"><button class="btn sm" onclick="addMust()">添加</button></div>
+    <div class="hint" style="margin-top:8px">碎片里说「每天要做 XX」AI 归位时也会帮你加进来。</div>
   </div>
   <div class="card">
-    <h3>判断记录 <span class="tag indigo">21:30 交易窗口</span></h3>
-    <textarea id="judgeTxt" placeholder="我现在怎么想 → 依据是什么 → 预期是什么（3 行，可语音）"></textarea>
-    <div class="btnrow"><button class="btn sm" id="micJudge"><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8"/></svg> 语音</button><button class="btn sm pri" onclick="saveJudge()">保存记录</button></div>
-    <div id="judgeHist"></div>
-  </div>
-  <div class="card">
-    <h3>认知三问 <span class="tag amber">≤3min · 没有就写"无"</span></h3>
-    <div class="fld"><label>1. 今天我学到了什么？</label><div class="krow"><input id="tq1" placeholder="一句话，碎片也行"><button class="mic" data-tq="tq1"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8"/></svg></button></div></div>
-    <div class="fld"><label>2. 它改变我哪个判断？（答不出=只是信息，写"存档"）</label><div class="krow"><input id="tq2" placeholder=""><button class="mic" data-tq="tq2"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8"/></svg></button></div></div>
-    <div class="fld"><label>3. 明天我验证什么？</label><div class="krow"><input id="tq3" placeholder="变成一个观察点"><button class="mic" data-tq="tq3"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8"/></svg></button></div></div>
-    <div class="btnrow"><button class="btn sm pri" onclick="saveThree()">保存三问</button></div>
-  </div>
-  <div class="card">
-    <h3>今日拍板 <span class="tag red">最多 3 件</span></h3>
-    <div id="todayDecide"></div>
+    <h3>想到就说 <span class="tag indigo">碎片直发 · 不用整理</span></h3>
+    <div class="krow"><input id="quickTxt" placeholder="语音/打字丢进来，AI 负责归位"><button class="mic" data-tq="quickTxt"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8"/></svg></button></div>
+    <div class="btnrow"><button class="btn sm pri" onclick="addInboxFrom('#quickTxt')">丢进收件箱</button></div>
   </div>
 </section>
 
@@ -204,8 +184,8 @@ a{color:var(--indigo);text-decoration:none}
   </div>
   <div class="card">
     <h3>📥 收件箱 <span class="tag">碎片直发 · 不用整理</span></h3>
-    <div class="krow"><input id="inboxTxt" placeholder="语音/打字丢进来，AI 负责归位"><button class="mic" data-tq="inboxTxt"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8"/></svg></button></div>
-    <div class="btnrow"><button class="btn sm pri" onclick="addInbox()">丢进收件箱</button><button class="btn sm" id="btnDigest" onclick="aiDigest()">AI 归位</button></div>
+    <div class="krow"><input id="inboxTxt" placeholder="想到什么丢什么，碎片也算"><button class="mic" data-tq="inboxTxt"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8"/></svg></button></div>
+    <div class="btnrow"><button class="btn sm pri" onclick="addInboxFrom('#inboxTxt')">丢进收件箱</button><button class="btn sm" id="btnDigest" onclick="aiDigest()">AI 归位</button></div>
     <div id="inboxList" style="margin-top:8px"></div>
   </div>
   <div class="card">
@@ -213,17 +193,12 @@ a{color:var(--indigo);text-decoration:none}
     <div id="solidList"></div>
   </div>
   <div class="card">
-    <h3>🌿 消化中 <span class="tag indigo">待拍板</span></h3>
+    <h3>🌿 消化中</h3>
     <div id="digestList"></div>
   </div>
   <div class="card">
     <h3>🌱 种子</h3>
     <div id="seedList"></div>
-  </div>
-  <div class="card">
-    <h3>本周推荐 <span class="tag amber">AI · 每周 1 个</span></h3>
-    <div id="recommendBox" class="hint">点下方按钮生成（需已配置 AI）</div>
-    <div class="btnrow"><button class="btn sm" onclick="aiRecommend()">生成推荐</button></div>
   </div>
 </section>
 
@@ -238,14 +213,15 @@ a{color:var(--indigo);text-decoration:none}
   </div>
   <div id="taskList"></div>
   <div class="card">
-    <h3>攒批拍板队列</h3>
-    <div id="decideList"></div>
+    <h3>待定事项 <span class="tag">想到决定就丢进来 · 周日一次定</span></h3>
+    <div class="krow"><input id="decNew" placeholder="如：Apple 开发者账号买不买"><button class="btn sm" onclick="addDecide()">加入</button></div>
+    <div id="decideList" style="margin-top:6px"></div>
   </div>
 </section>
 
-<!-- 周计划 -->
-<section class="view" id="v-week">
-  <div class="vh"><h2>周计划</h2><div class="meta" id="weekMeta"></div></div>
+<!-- 校准（周日一次）：模式 + 里程碑 + 交易指标 + 周报 + 待定批量过 -->
+<section class="view" id="v-calib">
+  <div class="vh"><h2>校准</h2><div class="meta" id="calibMeta"></div></div>
   <div class="card">
     <h3>模式 <span class="tag" id="modeTag">正常周</span></h3>
     <div class="seg" id="modeSeg">
@@ -256,23 +232,14 @@ a{color:var(--indigo);text-decoration:none}
     <div class="hint" style="margin-top:8px" id="modeHint"></div>
   </div>
   <div class="card">
-    <h3>每周模板</h3>
-    <table class="wk" id="weekTable"></table>
-  </div>
-  <div class="card">
-    <h3>本周里程碑 <span class="tag indigo">周日校准会打勾</span></h3>
+    <h3>本周里程碑 <span class="tag indigo">随模式收缩 · 周日打勾</span></h3>
     <div id="msList"></div>
   </div>
-</section>
-
-<!-- 校准 -->
-<section class="view" id="v-calib">
-  <div class="vh"><h2>校准</h2><div class="meta" id="calibMeta"></div></div>
   <div class="card">
     <h3>交易三项指标 <span class="tag indigo">T6 · 周日报数</span></h3>
     <div class="fld"><label>周度净值变化（% 或 U）</label><input id="cbNav" placeholder="如 +2.3%"></div>
     <div class="fld"><label>核对卡执行率（通过单数/总单数）</label><input id="cbExec" placeholder="如 4/5"></div>
-    <div class="fld"><label>🔴 盲区复犯次数</label><input id="cbBlind" placeholder="如 1"></div>
+    <div class="fld"><label>盲区复犯次数</label><input id="cbBlind" placeholder="如 1"></div>
     <div class="btnrow"><button class="btn sm pri" onclick="saveCalib()">保存本周</button></div>
     <div id="calibHist" style="margin-top:8px"></div>
   </div>
@@ -282,7 +249,7 @@ a{color:var(--indigo);text-decoration:none}
     <div class="btnrow"><button class="btn sm" onclick="aiWeekly()">生成周报</button></div>
   </div>
   <div class="card">
-    <h3>攒批拍板 <span class="tag red">≤3 件 · 一次过</span></h3>
+    <h3>待定批量过 <span class="tag red">定 / 缓 / 砍</span></h3>
     <div id="calibDecide"></div>
   </div>
 </section>
@@ -293,7 +260,6 @@ a{color:var(--indigo);text-decoration:none}
   <button class="on" data-v="today"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>今日</button>
   <button data-v="cog"><svg class="ic" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>认知</button>
   <button data-v="task"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 5.5 5 6.5 6.5 4.5M4 11.5 5 12.5 6.5 10.5M4 17.5 5 18.5 6.5 16.5"/></svg>任务</button>
-  <button data-v="week"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>周计划</button>
   <button data-v="calib"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 1 9-9M12 12l4-4M19 16h4M21 14v4"/></svg>校准</button>
 </nav>
 
@@ -337,11 +303,11 @@ a{color:var(--indigo);text-decoration:none}
     <button class="btn pri" onclick="saveAI()">保存</button>
     <button class="btn danger" onclick="clearAI()">清除 Key</button>
   </div>
-  <div class="hint" id="aiStatus" style="margin-top:10px">未配置 AI —— 所有功能可手动使用，AI 按钮将提示配置。</div>
+  <div class="hint" id="aiStatus" style="margin-top:10px">未配置 AI —— 所有功能可手动使用。</div>
   <hr style="border:none;border-top:1px solid var(--border-soft);margin:16px 0">
   <div class="btnrow">
     <button class="btn" onclick="exportJSON()">导出 JSON</button>
-    <button class="btn" onclick="document.getElementById('importFile').click()">导入 JSON</button>
+    <button class="btn" onclick="pickImport()">导入 JSON</button>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(this)">
   </div>
   <div class="hint" style="margin-top:8px">数据只存本机（localStorage）。导出不含 API Key。导入为全量覆盖，导入前请先导出备份。</div>
@@ -352,8 +318,9 @@ a{color:var(--indigo);text-decoration:none}
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const LS="zhixing_v1";
-const D=new Date(), WK=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+3-((d.getDay()+6)%7));const w1=new Date(d.getFullYear(),0,4);return d.getFullYear()+"-W"+(1+Math.round(((d-w1)/864e5-3+((w1.getDay()+6)%7))/7));};
-const DAYK=()=>D.toISOString().slice(0,10);
+const DAYK=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+const WK=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+3-((d.getDay()+6)%7));const w1=new Date(d.getFullYear(),0,4);return d.getFullYear()+"-W"+(1+Math.round(((d-w1)/864e5-3+((w1.getDay()+6)%7))/7));};
+const WEEK_START=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
 const esc=s=>(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove("on"),2200);}
@@ -361,6 +328,7 @@ function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clea
 /* ---------- seed ---------- */
 const SEED={
  settings:{theme:"auto",ai:{on:true,provider:"kimi",endpoint:"",key:"",model:"k3.2-flash"}},
+ must:[{id:"m1",text:"运动 20-30min"},{id:"m2",text:"睡觉"}],
  inbox:[
   {id:uid(),text:"「重点要思考马斯克面向未来的思维，将自己的发展赚钱，和人类社会未来的需求绑定在一起」",date:"2026-12-23",status:"done"},
   {id:uid(),text:"「bitdge和KOL，是挖掘别人的思路，策略。利用别人的专业，节省我的成本」",date:"2026-12-23",status:"done"}
@@ -406,53 +374,56 @@ const SEED={
   {id:"d6",title:"C1-C6 批量确认固化"},
   {id:"d7",title:"A6 部署窗口"}
  ],
- daily:{}, weekly:{}, calib:[],
- mode:"normal"
+ daily:{}, weekly:{}, calib:[], mode:"normal"
 };
 
 /* ---------- db ---------- */
 let db;
 function load(){try{db=JSON.parse(localStorage.getItem(LS))||null;}catch(e){db=null;}
- if(!db||!db.settings){db=JSON.parse(JSON.stringify(SEED));db.daily={};db.weekly={};db.calib=[];save();}}
+ if(!db||!db.settings){db=JSON.parse(JSON.stringify(SEED));save();}
+ if(!Array.isArray(db.must))db.must=JSON.parse(JSON.stringify(SEED.must));
+ if(!Array.isArray(db.inbox))db.inbox=[];
+ if(!Array.isArray(db.entries))db.entries=[];
+ if(!Array.isArray(db.tasks))db.tasks=[];
+ if(!Array.isArray(db.decide))db.decide=[];
+ if(!Array.isArray(db.calib))db.calib=[];
+ if(typeof db.mode!=="string")db.mode="normal";}
 function save(){localStorage.setItem(LS,JSON.stringify(db));}
 load();
-const today=()=>db.daily[DAYK()]||(db.daily[DAYK()]={checks:{sport:0,blank:0,sleep:0,judge:0},judge:[],three:null});
+const today=()=>db.daily[DAYK()]||(db.daily[DAYK()]={done:[]});
 const week=()=>db.weekly[WK()]||(db.weekly[WK()]={ms:{sport:0,trade:0,content:0,cog:0,decide:0}});
 
 /* ---------- theme ---------- */
 const EP={kimi:"https://api.kimi.com/coding/v1",openai:"https://api.openai.com/v1",deepseek:"https://api.deepseek.com/v1",glm:"https://open.bigmodel.cn/api/paas/v4"};
 function applyTheme(){const t=db.settings.theme;const sys=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";
- document.documentElement.setAttribute("data-theme",t==="auto"?sys:t);
- $("#logo").src=t==="light"?"assets/zhixing-logo-h-dark.svg":"assets/zhixing-logo-h-light.svg";}
+ const r=t==="auto"?sys:t;
+ document.documentElement.setAttribute("data-theme",r);
+ $("#logo").src=r==="light"?"assets/zhixing-logo-h-dark.svg":"assets/zhixing-logo-h-light.svg";}
 matchMedia("(prefers-color-scheme: light)").addEventListener("change",applyTheme);
+const MODENAME={normal:"正常周",low:"降档周",min:"保命周"};
 
-/* ---------- tabs ---------- */
+/* ---------- tabs（切换即重渲染，数据永远新鲜） ---------- */
 $("#tabbar").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  $$("#tabbar button").forEach(x=>x.classList.toggle("on",x===b));
  $$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));
- if(b.dataset.v==="calib")renderCalib();});
-function go(v){$("#tabbar button[data-v="+v+"]").click();}
+ renderAll();});
 
 /* ---------- 今日 ---------- */
-const MUST=[["sport","运动 20-30min","07:30"],["judge","判断记录（有交易时）","21:30"],["blank","留白 30min","22:30"],["sleep","睡觉","23:30"]];
-function renderToday(){const d=today();let done=0;
- $("#mustList").innerHTML=MUST.map(([k,t,tm])=>{if(d.checks[k])done++;return `<div class="chk ${d.checks[k]?"done":""}" onclick="toggleCheck('${k}')"><div class="box"><svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div><div class="t">${t}</div><div class="tm">${tm}</div></div>`;}).join("");
- $("#stDone").textContent=done+"/4";
- $("#stJudge").textContent=d.judge.length?d.judge.length+" 笔":"—";
- const th=d.three||{};const n=[th.learn,th.change,th.verify].filter(Boolean).length;
- $("#stThree").textContent=n+"/3";
- $("#todayMeta").textContent=DAYK()+" · 正常周";
- const open=db.decide.filter(x=>!x.done).slice(0,3);
- $("#stOpen").textContent=db.decide.filter(x=>!x.done).length;
- $("#todayDecide").innerHTML=open.length?open.map(x=>`<div class="row"><div class="t">${esc(x.title)}</div><button class="btn sm" onclick="decide('${x.id}','done')">已定</button><button class="btn sm" onclick="decide('${x.id}','defer')">缓</button></div>`).join(""):`<div class="empty">没有待拍板事项<br>周日攒批一次过</div>`;
- $("#judgeHist").innerHTML=d.judge.slice(-3).map(j=>`<div class="row"><div class="t" style="font-size:12.5px;color:var(--text-secondary)">${esc(j.text.slice(0,60))}${j.text.length>60?"…":""}</div><div class="d">${j.time.slice(11,16)}</div></div>`).join("");
- if(d.three){$("#tq1").value=d.three.learn||"";$("#tq2").value=d.three.change||"";$("#tq3").value=d.three.verify||"";}}
-function toggleCheck(k){const d=today();d.checks[k]=d.checks[k]?0:1;if(k==="judge"&&d.checks.judge&&!d.judge.length){toast("先保存一笔判断记录再勾");d.checks.judge=0;}save();renderToday();}
-function saveJudge(){const t=$("#judgeTxt").value.trim();if(!t)return toast("先写点什么");
- const d=today();d.judge.push({text:t,time:new Date().toISOString()});d.checks.judge=1;$("#judgeTxt").value="";save();renderToday();toast("判断记录已存（判断记录 x"+d.judge.length+"）");}
-function saveThree(){const d=today();d.three={learn:$("#tq1").value.trim(),change:$("#tq2").value.trim(),verify:$("#tq3").value.trim()};
- if(d.three.verify)addInboxSilent("明日验证点："+d.three.verify);
- save();renderToday();toast("三问已存");}
+function renderToday(){const d=today();
+ $("#todayMeta").textContent=DAYK()+" · "+MODENAME[db.mode];
+ const box='<svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>';
+ $("#mustList").innerHTML=db.must.map(m=>{const on=d.done.includes(m.id);
+  return `<div class="chk ${on?"done":""}" onclick="toggleMust('${m.id}')"><div class="box">${box}</div><div class="t">${esc(m.text)}</div><button class="xbtn" onclick="event.stopPropagation();delMust('${m.id}')">✕</button></div>`;}).join("")
+  ||`<div class="empty">还没有日课项<br>在下面添加，或让 AI 从碎片里帮你加</div>`;
+ const done=db.must.filter(m=>d.done.includes(m.id)).length;
+ $("#stDone").textContent=done+"/"+db.must.length;
+ $("#stInbox").textContent=db.inbox.filter(i=>i.status==="pending").length;
+ $("#stOpen").textContent=db.decide.filter(x=>!x.done).length;}
+function toggleMust(id){const d=today();const i=d.done.indexOf(id);
+ if(i>=0)d.done.splice(i,1);else d.done.push(id);save();renderToday();}
+function addMust(){const el=$("#mustNew");const t=el.value.trim();if(!t)return toast("先写点什么");
+ db.must.push({id:uid(),text:t});el.value="";save();renderToday();toast("已加入日课");}
+function delMust(id){db.must=db.must.filter(m=>m.id!==id);save();renderToday();}
 
 /* ---------- 认知 ---------- */
 const ST={seed:"🌱",digest:"🌿",solid:"🌳"};
@@ -466,12 +437,14 @@ function renderCog(){const es=db.entries;
  $("#solidList").innerHTML=es.filter(e=>e.state==="solid").map(card).join("")||`<div class="empty">还没有固化认知<br>🌿 消化中的条目点「固化」</div>`;
  $("#digestList").innerHTML=es.filter(e=>e.state==="digest").map(card).join("")||`<div class="empty">没有消化中的条目</div>`;
  $("#seedList").innerHTML=es.filter(e=>e.state==="seed").map(card).join("")||`<div class="empty">没有种子</div>`;
- $("#inboxList").innerHTML=db.inbox.slice().reverse().slice(0,20).map(i=>`<div class="ibx"><div class="tx" style="${i.status==="done"?"opacity:.5":""}">${esc(i.text)}</div><div class="dt">${i.date}<br>${i.status==="done"?"已归位":"待处理"}</div></div>`).join("")||`<div class="empty">收件箱是空的<br>想到什么丢什么，碎片也算</div>`;}
+ $("#inboxList").innerHTML=db.inbox.slice().reverse().slice(0,20).map(i=>`<div class="ibx"><div class="tx" style="${i.status==="done"?"opacity:.5":""}">${esc(i.text)}</div><div class="dt">${i.date}<br>${i.status==="done"?"已归位":"待处理"}</div><button class="xbtn" onclick="delInbox('${i.id}')">✕</button></div>`).join("")||`<div class="empty">收件箱是空的<br>想到什么丢什么，碎片也算</div>`;}
 function solidify(id){const e=db.entries.find(x=>x.id===id);if(!e)return;e.state="solid";save();renderCog();toast(e.no+" 已固化 🌳 拿来照做");}
-function addInbox(){const t=$("#inboxTxt").value.trim();if(!t)return toast("先写点什么");addInboxSilent(t);$("#inboxTxt").value="";renderCog();toast("已入收件箱 📥");}
+function addInboxFrom(sel){const el=$(sel);const t=el.value.trim();if(!t)return toast("先写点什么");
+ addInboxSilent(t);el.value="";renderCog();renderToday();toast("已入收件箱 📥");}
 function addInboxSilent(t){db.inbox.push({id:uid(),text:t,date:DAYK(),status:"pending"});save();}
+function delInbox(id){db.inbox=db.inbox.filter(i=>i.id!==id);save();renderCog();renderToday();}
 
-/* ---------- 任务 ---------- */
+/* ---------- 任务 + 待定事项 ---------- */
 function renderTask(){const ts=db.tasks;
  $("#tnHigh").textContent=ts.filter(t=>t.rating==="high"&&t.status!=="done").length;
  $("#tnMid").textContent=ts.filter(t=>t.rating==="mid"&&t.status!=="done").length;
@@ -481,64 +454,75 @@ function renderTask(){const ts=db.tasks;
  const S={todo:"待启动",doing:"进行中",wait:"等用户",done:"已完成"};
  const order={high:0,mid:1,low:2};
  $("#taskList").innerHTML=`<div class="card">`+ts.slice().sort((a,b)=>order[a.rating]-order[b.rating]).map(t=>`<div class="row"><div style="flex:1"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b style="font-size:14px">【${t.no}】</b>${R[t.rating]}<span class="tag ${t.status==="wait"?"amber":t.status==="doing"?"indigo":""}">${S[t.status]}</span></div><div class="d" style="margin-top:3px">${esc(t.title)}</div><div class="d">下一步：${esc(t.next||"—")}</div></div></div>`).join("")+`</div>`;
- $("#decideList").innerHTML=db.decide.filter(x=>!x.done).map(x=>`<div class="row"><div class="t" style="font-size:13.5px">${esc(x.title)}</div><button class="btn sm" onclick="decide('${x.id}','done')">定</button><button class="btn sm" onclick="decide('${x.id}','defer')">缓</button></div>`).join("")||`<div class="empty">拍板队列已清空 🎉</div>`;}
+ renderDecideInto("#decideList");}
+function addDecide(){const el=$("#decNew");const t=el.value.trim();if(!t)return toast("先写点什么");
+ db.decide.push({id:uid(),title:t});el.value="";save();renderTask();renderToday();toast("已加入待定");}
+function decideBtns(x){return `<button class="btn sm" onclick="decide('${x.id}','done')">定</button><button class="btn sm" onclick="decide('${x.id}','defer')">缓</button><button class="btn sm danger" onclick="decide('${x.id}','kill')">砍</button>`;}
+function renderDecideInto(sel){const open=db.decide.filter(x=>!x.done);
+ $(sel).innerHTML=open.map(x=>`<div class="row"><div class="t" style="font-size:13.5px">${esc(x.title)}</div>${decideBtns(x)}</div>`).join("")||`<div class="empty">待定已清空 🎉<br>想到要决定的事随时丢进来</div>`;}
 function decide(id,r){const x=db.decide.find(d=>d.id===id);if(!x)return;
  if(r==="done"){x.done=true;toast("已定 ✅ "+x.title.slice(0,18));}
- else{db.decide=db.decide.filter(d=>d.id!==id);db.decide.push(x);toast("已缓（挪到下周）");}
+ else if(r==="kill"){db.decide=db.decide.filter(d=>d.id!==id);toast("已砍 🗑 "+x.title.slice(0,18));}
+ else{db.decide=db.decide.filter(d=>d.id!==id);db.decide.push(x);toast("已缓（挪到队尾，下周自然轮到）");}
  save();renderToday();renderTask();renderCalib();}
 
-/* ---------- 周计划 ---------- */
-const TPL=[["一","上肢推 20min","交易窗口 21:30（T6 启动：定观察标的）"],["二","体能 20min","学习 20:30 + 交易窗口（盲区陪练日）"],["三","下肢 20min","深度写作块 20:00-21:30（名家解读 B）"],["四","恢复 15min","学习 + 交易窗口（低负荷日）"],["五","上肢拉 20min","交易窗口（预演执行率）"],["六","运动游戏 30min","交易窗口轻扫（愉悦日不追加）"],["日","核心+拉伸 15min","批量会 15:00 → T3 块 → 校准会（报 T6 三项指标）"]];
-const MS=[["sport","运动 ≥5 天"],["trade","交易：判断记录 ≥5 笔 + 执行率 + 净值"],["content","内容：A×2-3 + B×1 + C×1（有战绩才发）"],["cog","认知：三问 ≥5 天 + 推荐主题已学"],["decide","拍板：攒批一次过 ≤3 件"]];
-const MODEH={normal:"全量里程碑 · 写作块必有",low:"只查：运动 + 交易 + 校准会",min:"全停，只剩骨架：运动+留白+校准会 15min"};
-function renderWeek(){const w=week();
- $("#weekMeta").textContent=WK()+" · "+({normal:"正常周",low:"降档周",min:"保命周"})[db.mode];
- $("#modeTag").textContent=({normal:"正常周",low:"降档周",min:"保命周"})[db.mode];
+/* ---------- 校准（含模式 + 里程碑） ---------- */
+const MS=[["sport","运动 ≥5 天"],["trade","交易：判断记录 ≥5 笔 + 执行率 + 净值"],["content","内容：A×2-3 + B×1 + C×1（有战绩才发）"],["cog","认知：三问 ≥5 天 + 推荐主题已学"],["decide","拍板：待定一次过 ≤3 件"]];
+const MS_BY_MODE={normal:["sport","trade","content","cog","decide"],low:["sport","trade","decide"],min:["sport","decide"]};
+const MODEH={normal:"全量里程碑 · 写作块必有",low:"只查：运动 + 交易 + 待定",min:"全停，只剩骨架：运动 + 校准会 15min"};
+function renderCalib(){$("#calibMeta").textContent=WK()+" · "+MODENAME[db.mode];
+ $("#modeTag").textContent=MODENAME[db.mode];
  $$("#modeSeg .opt").forEach(o=>o.classList.toggle("on",o.dataset.m===db.mode));
  $("#modeHint").textContent=MODEH[db.mode];
- $("#weekTable").innerHTML=`<tr><th>日</th><th>运动</th><th>晚间主项</th></tr>`+TPL.map(r=>`<tr><td class="day">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
- $("#msList").innerHTML=MS.map(([k,t])=>`<div class="ms-row"><div class="chk ${w.ms[k]?"done":""}" style="flex:1;padding:0;border:none" onclick="toggleMs('${k}')"><div class="box"><svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div><div class="t">${t}</div></div></div>`).join("");}
-function toggleMs(k){const w=week();w.ms[k]=w.ms[k]?0:1;save();renderWeek();}
-$("#modeSeg").addEventListener("click",e=>{const o=e.target.closest(".opt");if(!o)return;db.mode=o.dataset.m;save();renderWeek();toast("已切"+({normal:"正常周",low:"降档周",min:"保命周"})[db.mode]);});
-
-/* ---------- 校准 ---------- */
-function renderCalib(){$("#calibMeta").textContent=WK();
- $("#calibHist").innerHTML=db.calib.slice(-4).reverse().map(c=>`<div class="row"><div class="t" style="font-size:12.5px">${c.week} · 净值 ${esc(c.nav)} · 执行率 ${esc(c.exec)} · 盲区复犯 ${esc(c.blind)}</div></div>`).join("");
- $("#calibDecide").innerHTML=db.decide.filter(x=>!x.done).slice(0,3).map(x=>`<div class="row"><div class="t" style="font-size:13px">${esc(x.title)}</div><button class="btn sm" onclick="decide('${x.id}','done')">定</button><button class="btn sm" onclick="decide('${x.id}','defer')">缓</button></div>`).join("")||`<div class="empty">拍板队列已清空 🎉</div>`;}
-function saveCalib(){db.calib.push({week:WK(),nav:$("#cbNav").value.trim(),exec:$("#cbExec").value.trim(),blind:$("#cbBlind").value.trim()});
- week().ms.trade=1;save();renderCalib();renderWeek();toast("本周三项指标已存");}
+ const w=week();const show=MS.filter(([k])=>MS_BY_MODE[db.mode].includes(k));
+ const box='<svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>';
+ $("#msList").innerHTML=show.map(([k,t])=>`<div class="ms-row ${w.ms[k]?"done":""}" onclick="toggleMs('${k}')"><div class="box">${box}</div><div class="t">${t}</div></div>`).join("");
+ $("#calibHist").innerHTML=db.calib.slice(-4).reverse().map(c=>`<div class="row"><div class="t" style="font-size:12.5px">${c.week} · 净值 ${esc(c.nav)||"—"} · 执行率 ${esc(c.exec)||"—"} · 盲区复犯 ${esc(c.blind)||"—"}</div></div>`).join("");
+ renderDecideInto("#calibDecide");
+ const cur=db.calib.find(c=>c.week===WK());
+ if(cur){$("#cbNav").value=cur.nav||"";$("#cbExec").value=cur.exec||"";$("#cbBlind").value=cur.blind||"";}
+ $("#dateLine").textContent=DAYK()+" · "+MODENAME[db.mode]+" · 本地优先";}
+function toggleMs(k){const w=week();w.ms[k]=w.ms[k]?0:1;save();renderCalib();}
+$("#modeSeg").addEventListener("click",e=>{const o=e.target.closest(".opt");if(!o)return;
+ db.mode=o.dataset.m;save();renderCalib();renderToday();toast("已切"+MODENAME[db.mode]);});
+function saveCalib(){const nav=$("#cbNav").value.trim(),exec=$("#cbExec").value.trim(),blind=$("#cbBlind").value.trim();
+ if(!nav&&!exec&&!blind)return toast("至少填一项再保存");
+ const wk=WK();const cur=db.calib.find(c=>c.week===wk);
+ if(cur){cur.nav=nav;cur.exec=exec;cur.blind=blind;}else{db.calib.push({week:wk,nav,exec,blind});}
+ save();renderCalib();toast("本周三项指标已存");}
 
 /* ---------- AI (BYOK) ---------- */
 function aiCfg(){const a=db.settings.ai;const ep=a.provider==="custom"?a.endpoint:(EP[a.provider]||"");return{on:a.on&&!!a.key,ep,key:a.key,model:a.model};}
 function aiReady(){const c=aiCfg();if(!c.on){toast("AI 未配置：设置里填 Key（BYOK），或手动整理");return null;}return c;}
 async function aiCall(sys,user){const c=aiReady();if(!c)return null;
- const r=await fetch(c.ep+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+c.key},
-  body:JSON.stringify({model:c.model||"k3.2-flash",messages:[{role:"system",content:sys},{role:"user",content:user}],temperature:.3})});
- if(!r.ok)throw new Error("HTTP "+r.status);
- const j=await r.json();return j.choices[0].message.content;}
-const SYS_DIGEST=`你是「知行」认知中枢的整理员。用户丢来一条思考碎片。按协议处理：①与已有条目去重（同主题不新开）②判断是「新认知/旧条目升级/只是信息存档」③输出严格 JSON：{"action":"new|upgrade|archive","target":"条目号或空","title":"一句话","note":"升级记录或存档理由"}。只输出 JSON。`;
+ const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),30000);
+ try{
+  const r=await fetch(c.ep+"/chat/completions",{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json",Authorization:"Bearer "+c.key},
+   body:JSON.stringify({model:c.model||"k3.2-flash",messages:[{role:"system",content:sys},{role:"user",content:user}],temperature:.3})});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const j=await r.json();return j.choices[0].message.content;
+ }finally{clearTimeout(timer);}}
+const SYS_DIGEST=`你是「知行」认知中枢的整理员。用户丢来一条思考碎片。按协议处理：①与已有条目去重（同主题不新开）②判断是「新认知/旧条目升级/只是信息存档/每天要做的事」③输出严格 JSON：{"action":"new|upgrade|archive|must","target":"条目号或空","title":"一句话","note":"升级记录/存档理由/日课项文案"}。action=must 表示这是一条每天要做的例行事项（如日课）。只输出 JSON。`;
 async function aiDigest(){const pend=db.inbox.filter(i=>i.status==="pending");if(!pend.length)return toast("收件箱没有待处理碎片");
  const c=aiReady();if(!c)return;
  toast("AI 归位中…");$("#btnDigest").disabled=true;
  try{const exist=db.entries.map(e=>(e.no||"")+":"+e.text.slice(0,50)).join("\n");
+  let n=0,miss=0;
   for(const it of pend){
-   const out=await aiCall(SYS_DIGEST,`已有条目：\n${exist}\n\n新碎片（${it.date}）：${it.text}`);
+   const out=await aiCall(SYS_DIGEST,`已有条目：\n${exist}\n\n已有日课：${db.must.map(m=>m.text).join("、")||"无"}\n\n新碎片（${it.date}）：${it.text}`);
    const m=out.match(/\{[\s\S]*\}/);const j=m?JSON.parse(m[0]):{action:"new",title:it.text.slice(0,40)};
    if(j.action==="upgrade"){const e=db.entries.find(x=>(x.no||"")===String(j.target||"").replace(/^C/i,"c")||x.no===j.target);
-    if(e){e.ups=e.ups||[];e.ups.push({date:DAYK()+"（AI）",note:j.note||it.text});it.status="done";continue;}}
-   if(j.action==="new"){db.entries.push({id:uid(),no:"C"+(db.entries.length+1),state:"seed",src:"AI 归位 "+it.date,ctime:DAYK(),text:j.title||it.text,ups:[{date:DAYK(),note:"由收件箱碎片建立"}]});}
-   it.status="done";}
-  save();renderCog();toast("归位完成：去重+挂关联+消化建议已写入");}
+    if(e){e.ups=e.ups||[];e.ups.push({date:DAYK()+"（AI）",note:j.note||it.text});it.status="done";n++;continue;}
+    miss++;continue;}
+   if(j.action==="new"){db.entries.push({id:uid(),no:"C"+(db.entries.length+1),state:"seed",src:"AI 归位 "+it.date,ctime:DAYK(),text:j.title||it.text,ups:[{date:DAYK(),note:"由收件箱碎片建立"}]});it.status="done";n++;}
+   else if(j.action==="must"){const t=(j.title||it.text).trim();if(t&&!db.must.some(x=>x.text===t)){db.must.push({id:uid(),text:t});}it.status="done";n++;}
+   else{it.status="done";n++;}}
+  save();renderAll();toast(`归位完成：处理 ${n} 条`+(miss?`，${miss} 条升级目标没匹配上，保留待处理`:""));}
  catch(e){toast("AI 调用失败："+e.message+"（检查 Key/网络）");}
  finally{$("#btnDigest").disabled=false;}}
-async function aiRecommend(){if(!aiReady())return;toast("生成推荐中…");
- try{const gaps=db.entries.filter(e=>e.state!=="solid").map(e=>(e.no||"")+":"+e.text.slice(0,40)).join("\n");
-  const out=await aiCall("你是知行系统的认知教练。每周只推 1 个认知升级主题。输出：推荐什么（含具体素材：书/文章/人物）/ 为什么是现在 / 它补哪个洞。中文，≤150 字。","待升级条目：\n"+gaps+"\n\n本周交易关注：见任务表。请给 1 个推荐。");
-  $("#recommendBox").textContent=out;$("#recommendBox").style.color="var(--text-primary)";}
- catch(e){toast("失败："+e.message);}}
 async function aiWeekly(){if(!aiReady())return;toast("生成周报中…");
- try{const wk=WK(),w=week();
-  const days=Object.keys(db.daily).filter(k=>k>=wk.slice(0,4)+"-01-01");
+ try{const wk=WK(),w=week();const ws=WEEK_START();
+  const days=Object.keys(db.daily).filter(k=>k>=ws);
   const noDays=days.filter(k=>{const t=db.daily[k].three;return !t||!t.learn;}).length;
   const jn=days.reduce((a,k)=>a+((db.daily[k].judge||[]).length),0);
   const out=await aiCall("你是知行系统的周报生成器。根据本周数据生成认知周报：新增条目/升级次数/三问天数/「无」的天数/下周一个建议。中文，简洁，≤200 字。",
@@ -575,29 +559,42 @@ $("#themeSeg").addEventListener("click",e=>{const o=e.target.closest(".opt");if(
 $("#aiOnSeg").addEventListener("click",e=>{const o=e.target.closest(".opt");if(!o)return;db.settings.ai.on=o.dataset.a==="1";save();syncSet();});
 
 /* ---------- export / import ---------- */
-function exportJSON(){const blob=new Blob([JSON.stringify({...db,settings:{...db.settings,ai:{...db.settings.ai,key:""}}},null,2)],{type:"application/json"});
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="zhixing-"+DAYK()+".json";a.click();toast("已导出（不含 Key）");}
+function exportJSON(){const payload=JSON.stringify({...db,settings:{...db.settings,ai:{...db.settings.ai,key:""}}},null,2);
+ const name="zhixing-"+DAYK()+".json";
+ if(window.ZhixingAndroid&&window.ZhixingAndroid.exportJSON){window.ZhixingAndroid.exportJSON(payload,name);toast("已导出到下载目录（不含 Key）");return;}
+ const blob=new Blob([payload],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();toast("已导出（不含 Key）");}
+function pickImport(){
+ if(window.ZhixingAndroid&&window.ZhixingAndroid.pickImport){window.ZhixingAndroid.pickImport();return;}
+ $("#importFile").click();}
+function applyImport(j){
+ if(!j||!j.settings)throw new Error("格式不对");
+ ["must","inbox","entries","tasks","decide","calib"].forEach(k=>{if(!Array.isArray(j[k]))j[k]=[];});
+ if(typeof j.mode!=="string")j.mode="normal";
+ if(!j.daily)j.daily={};if(!j.weekly)j.weekly={};
+ j.settings.ai=j.settings.ai||{on:false,provider:"kimi",endpoint:"",key:"",model:""};
+ j.settings.ai.key=j.settings.ai.key||"";
+ if(!confirm("导入将全量覆盖当前数据（"+Object.keys(db.daily||{}).length+" 天日课记录等），确定？"))return;
+ db=j;save();applyTheme();renderAll();syncSet();toast("导入完成");}
 function importJSON(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
- r.onload=()=>{try{const j=JSON.parse(r.result);if(!j.settings)throw new Error("格式不对");
-  if(!confirm("导入将全量覆盖当前数据（"+Object.keys(db.daily||{}).length+" 天日课记录等），确定？"))return;
-  j.settings.ai.key=j.settings.ai.key||"";db=j;save();applyTheme();renderAll();syncSet();toast("导入完成");}
- catch(e){toast("导入失败："+e.message);}};
+ r.onload=()=>{try{applyImport(JSON.parse(r.result));}catch(e){toast("导入失败："+e.message);}};
  r.readAsText(f);inp.value="";}
+function importJSONText(text){try{applyImport(JSON.parse(text));}catch(e){toast("导入失败："+e.message);}}
 
 /* ---------- voice ---------- */
 let rec=null;
 $$(".mic").forEach(b=>b.addEventListener("click",()=>{
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR)return toast("此浏览器不支持语音输入，请打字");
- const t=$( "#"+b.dataset.tq );if(rec){rec.stop();return;}
+ const t=$("#"+b.dataset.tq);if(rec){rec.stop();return;}
  rec=new SR();rec.lang="zh-CN";rec.interimResults=false;b.classList.add("rec");
  rec.onresult=e=>{t.value=(t.value?t.value+" ":"")+e.results[0][0].transcript;};
  rec.onend=()=>{b.classList.remove("rec");rec=null;};rec.onerror=()=>{b.classList.remove("rec");rec=null;toast("语音识别失败，请打字");};
  rec.start();toast("正在听…再说一次点按钮停止");}));
 
 /* ---------- init ---------- */
-function renderAll(){renderToday();renderCog();renderTask();renderWeek();renderCalib();}
-$("#dateLine").textContent=DAYK()+" · "+({normal:"正常周",low:"降档周",min:"保命周"})[db.mode]+" · 本地优先";
+function renderAll(){renderToday();renderCog();renderTask();renderCalib();}
+$("#dateLine").textContent=DAYK()+" · "+MODENAME[db.mode]+" · 本地优先";
 applyTheme();renderAll();syncSet();
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(()=>{});}
 </script>

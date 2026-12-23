@@ -21,7 +21,7 @@ BITDGE_TC = os.path.abspath(os.path.join(HERE, "..", "..", "bitdge", "android", 
 TC = os.environ.get("ZHIXING_TC") or BITDGE_TC
 OUT = os.path.join(APP, "build")
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 JDK = os.environ.get("ZHIXING_JDK") or os.path.join(TC, "jdk17", "jdk-17.0.21.1+2")
 SDK = os.environ.get("ZHIXING_SDK") or os.path.join(TC, "sdk")
@@ -86,7 +86,7 @@ def build():
          "--manifest", manifest,
          "--java", gen,
          "-A", assets,
-         "--min-sdk-version", "26",
+         "--min-sdk-version", "29",
          "--target-sdk-version", "34",
          "--version-code", "1",
          "--version-name", VERSION,
@@ -102,7 +102,7 @@ def build():
         for fn in fns:
             if fn.endswith(".class"):
                 classes.append(os.path.join(dp, fn))
-    run([tool("d8"), "--min-api", "26", "--lib", ANDROID_JAR, "--output", dex] + classes)
+    run([tool("d8"), "--min-api", "29", "--lib", ANDROID_JAR, "--output", dex] + classes)
 
     with_apk = os.path.join(obj, "with-dex.apk")
     with zipfile.ZipFile(unsigned) as zin, \

@@ -184,7 +184,13 @@ a{color:var(--indigo);text-decoration:none}
   <div class="vh"><h2>目标</h2><div class="meta">目标 ⊃ 计划 ⊃ 任务</div></div>
   <div class="card">
     <h3>任务和目标 <span class="tag red">要去哪 · 怎么走 · 做什么</span></h3>
-    <div class="stat" style="margin-bottom:6px">
+    <div class="seg" id="taskTypeSeg">
+      <button class="opt on" data-t="goal">目标</button>
+      <button class="opt" data-t="plan">计划</button>
+      <button class="opt" data-t="task">任务</button>
+    </div>
+    <div class="krow" style="margin-top:8px"><input id="taskNew" placeholder="自己输入，如：每天学缠论 20min"><button class="btn sm pri" onclick="addTask()">添加</button></div>
+    <div class="stat" style="margin:10px 0 6px">
       <div class="s"><div class="n" style="color:var(--red)" id="tnHigh">0</div><div class="l">🔴 重点</div></div>
       <div class="s"><div class="n" style="color:var(--amber)" id="tnMid">0</div><div class="l">🟡 一般</div></div>
       <div class="s"><div class="n" id="tnWait">0</div><div class="l">等用户</div></div>
@@ -322,6 +328,29 @@ a{color:var(--indigo);text-decoration:none}
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- 编辑目标/计划/任务 sheet -->
+<div class="sheet" id="s-task">
+  <div class="grabber"></div>
+  <h3>编辑</h3>
+  <div class="fld"><label>标题</label><input id="editTitle"></div>
+  <div class="fld"><label>下一步</label><input id="editNext" placeholder="具体下一步（可空）"></div>
+  <div class="fld"><label>类型</label>
+    <div class="seg" id="editTypeSeg">
+      <button class="opt" data-t="goal">目标</button>
+      <button class="opt" data-t="plan">计划</button>
+      <button class="opt on" data-t="task">任务</button>
+    </div>
+  </div>
+  <div class="fld"><label>评级</label>
+    <div class="seg" id="editRateSeg">
+      <button class="opt on" data-r="high">重点</button>
+      <button class="opt" data-r="mid">一般</button>
+      <button class="opt" data-r="low">不重要</button>
+    </div>
+  </div>
+  <div class="btnrow"><button class="btn" onclick="closeSheet()">取消</button><button class="btn danger" onclick="delTask(editTaskId);closeSheet()">删除</button><button class="btn pri" onclick="saveTaskEdit()">保存</button></div>
+</div>
 <script>
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -477,14 +506,32 @@ function renderTask(){const ts=db.tasks;
  const S={todo:"待启动",doing:"进行中",wait:"等用户",done:"已完成"};
  const order={high:0,mid:1,low:2};
  const TYP={goal:'<span class="ttype t-goal">目标</span> 要去哪',plan:'<span class="ttype t-plan">计划</span> 怎么走',task:'<span class="ttype t-task">任务</span> 具体做什么'};
- const card=t=>`<div class="row"><div style="flex:1"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b style="font-size:14px">【${t.no}】</b>${R[t.rating]}<span class="tag ${t.status==="wait"?"amber":t.status==="doing"?"indigo":""}">${S[t.status]}</span></div><div class="d" style="margin-top:3px">${esc(t.title)}</div><div class="d">下一步：${esc(t.next||"—")}</div></div></div>`;
+ const card=t=>`<div class="row"><div style="flex:1"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${t.no?`<b style="font-size:14px">【${t.no}】</b>`:""}${R[t.rating]}<span class="tag ${t.status==="wait"?"amber":t.status==="doing"?"indigo":""}">${S[t.status]}</span></div><div class="d" style="margin-top:3px">${esc(t.title)}</div><div class="d">下一步：${esc(t.next||"—")}</div></div><div style="display:flex;flex-direction:column;gap:4px"><button class="btn sm" onclick="openTaskEdit('${t.id}')">✎</button></div></div>`;
+ const col=db.collapsed||{};
  const groups=["goal","plan","task"].map(tp=>{
   const items=ts.filter(t=>(t.type||"task")===tp).sort((a,b)=>order[a.rating]-order[b.rating]);
   if(!items.length)return "";
-  return `<div class="tgrp"><span class="gname">${TYP[tp]}</span><span class="gline"></span><span class="gcnt">${items.length} 条</span></div>`+items.map(card).join("");
+  return `<div class="tgrp" style="cursor:pointer" onclick="toggleGrp('${tp}')"><span class="gname"><span style="display:inline-block;width:12px;color:var(--text-dim)">${col[tp]?"▸":"▾"}</span>${TYP[tp]}</span><span class="gline"></span><span class="gcnt">${items.length} 条</span></div>`+(col[tp]?"":items.map(card).join(""));
  }).join("");
  $("#taskList").innerHTML=`<div class="card">`+(groups||`<div class="empty">没有任务<br>碎片里说「要做 XX」AI 归位时帮你加</div>`)+`</div>`;
  renderDecideInto("#decideList");}
+function addTask(){const el=$("#taskNew");const v=el.value.trim();if(!v)return toast("先写点什么");
+ db.tasks.push({id:uid(),no:"",type:newTaskType,title:v,rating:"mid",status:"todo",next:""});el.value="";save();renderTask();toast("已添加"+({goal:"目标",plan:"计划",task:"任务"})[newTaskType]);}
+function delTask(id){const t=db.tasks.find(x=>x.id===id);if(!t)return;if(!confirm("删除「"+t.title.slice(0,20)+"」？"))return;db.tasks=db.tasks.filter(x=>x.id!==id);save();renderTask();toast("已删除");}
+function openTaskEdit(id){const t=db.tasks.find(x=>x.id===id);if(!t)return;editTaskId=id;
+ $("#editTitle").value=t.title;$("#editNext").value=t.next||"";
+ $$("#editTypeSeg .opt").forEach(o=>o.classList.toggle("on",o.dataset.t===(t.type||"task")));
+ $$("#editRateSeg .opt").forEach(o=>o.classList.toggle("on",o.dataset.r===t.rating));
+ $("#mask").classList.add("on");$("#s-task").classList.add("on");}
+function saveTaskEdit(){const t=db.tasks.find(x=>x.id===editTaskId);if(!t)return;
+ t.title=$("#editTitle").value.trim()||t.title;t.next=$("#editNext").value.trim();
+ t.type=($("#editTypeSeg .opt.on")||{}).dataset?.t||t.type;t.rating=($("#editRateSeg .opt.on")||{}).dataset?.r||t.rating;
+ save();closeSheet();renderTask();toast("已保存");}
+function toggleGrp(tp){db.collapsed=db.collapsed||{};db.collapsed[tp]=!db.collapsed[tp];save();renderTask();}
+let editTaskId=null,newTaskType="goal";
+$("#taskTypeSeg").addEventListener("click",e=>{const o=e.target.closest(".opt");if(!o)return;newTaskType=o.dataset.t;$$("#taskTypeSeg .opt").forEach(x=>x.classList.toggle("on",x===o));});
+$("#editTypeSeg").addEventListener("click",e=>{const o=e.target.closest(".opt");if(!o)return;$$("#editTypeSeg .opt").forEach(x=>x.classList.toggle("on",x===o));});
+$("#editRateSeg").addEventListener("click",e=>{const o=e.target.closest(".opt");if(!o)return;$$("#editRateSeg .opt").forEach(x=>x.classList.toggle("on",x===o));});
 function addDecide(){const el=$("#decNew");const t=el.value.trim();if(!t)return toast("先写点什么");
  db.decide.push({id:uid(),title:t});el.value="";save();renderTask();renderToday();toast("已加入待定");}
 function decideBtns(x){return `<button class="btn sm" onclick="decide('${x.id}','done')">定</button><button class="btn sm" onclick="decide('${x.id}','defer')">缓</button><button class="btn sm danger" onclick="decide('${x.id}','kill')">砍</button>`;}

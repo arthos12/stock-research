@@ -147,6 +147,10 @@ a{color:var(--indigo);text-decoration:none}
 .ttype.t-goal{background:var(--indigo-bg);color:var(--indigo);border:1px solid var(--indigo)}
 .ttype.t-plan{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber)}
 .ttype.t-task{background:var(--green-bg);color:var(--green);border:1px solid var(--green)}
+/* 认知合并模式 */
+.mchk{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex:none;display:flex;align-items:center;justify-content:center;color:transparent;margin-right:4px}
+.mchk.on{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.mergebar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:35;display:flex;align-items:center;gap:10px;background:var(--bg-elev);border:1px solid var(--border);border-radius:99px;padding:8px 16px;box-shadow:var(--shadow);font-size:13px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -216,8 +220,9 @@ a{color:var(--indigo);text-decoration:none}
     <div id="inboxList" style="margin-top:8px"></div>
   </div>
   <div class="card">
-    <h3>➕ 新认知 <span class="tag">手动输入</span></h3>
+    <h3>➕ 新认知 <span class="tag">手动输入</span><button class="btn sm" id="btnMerge" style="margin-left:auto" onclick="toggleMerge()">⇄ 合并多条</button></h3>
     <div class="krow"><input id="entryNew" placeholder="一条认知 / 原则，一句话也行"><button class="btn sm pri" onclick="addEntry()">加入</button></div>
+    <div class="hint" style="margin-top:6px">同类认知可点右上角「合并多条」归成一条（升级历史一并归拢）。</div>
   </div>
   <div class="card">
     <h3>🌳 固化照做 <span class="tag green">做什么 / 不做什么</span></h3>
@@ -328,6 +333,12 @@ a{color:var(--indigo);text-decoration:none}
 </div>
 
 <div class="toast" id="toast"></div>
+
+<div class="mergebar" id="mergeBar" style="display:none">
+  <span id="mergeCnt">已选 0 条</span>
+  <button class="btn sm pri" onclick="doMerge()">合并</button>
+  <button class="btn sm" onclick="cancelMerge()">取消</button>
+</div>
 
 <!-- 编辑目标/计划/任务 sheet -->
 <div class="sheet" id="s-task">
@@ -472,12 +483,32 @@ function renderCog(){const es=db.entries;
  $("#cnSeed").textContent=es.filter(e=>e.state==="seed").length;
  $("#cnInbox").textContent=db.inbox.filter(i=>i.status==="pending").length;
  $("#cogMeta").textContent="条目 "+es.length+" · 升级 "+es.reduce((a,e)=>a+(e.ups||[]).length,0)+" 次";
- const card=e=>`<div class="e-card"><div class="top"><span class="tag indigo">${e.no||""}</span><span class="tag">${ST[e.state]}</span><span style="flex:1"></span><button class="btn sm" onclick="entryEdit('${e.id}')">编辑</button><button class="btn sm" onclick="entryUp('${e.id}')">升级</button>${e.state!=="solid"?`<button class="btn sm" onclick="solidify('${e.id}')">固化🌳</button>`:""}<button class="btn sm danger" onclick="entryDel('${e.id}')">删</button></div><div class="tx">${esc(e.text)}</div>${e.ups&&e.ups.length?`<div class="ups">${e.ups.map(u=>`<div class="u"><b>${u.date}</b>${esc(u.note)}</div>`).join("")}</div>`:""}<div class="meta">${e.src||""} · ${e.ctime}</div></div>`;
+ const card=e=>{const mchk=mergeMode?`<div class="mchk ${mergeSel.includes(e.id)?"on":""}" onclick="toggleSel('${e.id}',event)"><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>`:"";
+  return `<div class="e-card"><div class="top">${mchk}<span class="tag indigo">${e.no||""}</span><span class="tag">${ST[e.state]}</span><span style="flex:1"></span><button class="btn sm" onclick="entryEdit('${e.id}')">编辑</button><button class="btn sm" onclick="entryUp('${e.id}')">升级</button>${e.state!=="solid"?`<button class="btn sm" onclick="solidify('${e.id}')">固化🌳</button>`:""}<button class="btn sm danger" onclick="entryDel('${e.id}')">删</button></div><div class="tx">${esc(e.text)}</div>${e.ups&&e.ups.length?`<div class="ups">${e.ups.map(u=>`<div class="u"><b>${u.date}</b>${esc(u.note)}</div>`).join("")}</div>`:""}<div class="meta">${e.src||""} · ${e.ctime}</div></div>`;};
  $("#solidList").innerHTML=es.filter(e=>e.state==="solid").map(card).join("")||`<div class="empty">还没有固化认知<br>🌿 消化中的条目点「固化」</div>`;
  $("#digestList").innerHTML=es.filter(e=>e.state==="digest").map(card).join("")||`<div class="empty">没有消化中的条目</div>`;
  $("#seedList").innerHTML=es.filter(e=>e.state==="seed").map(card).join("")||`<div class="empty">没有种子</div>`;
  $("#inboxList").innerHTML=db.inbox.slice().reverse().slice(0,20).map(i=>`<div class="ibx"><div class="tx" style="${i.status==="done"?"opacity:.5":""}">${esc(i.text)}</div><div class="dt">${i.date}<br>${i.status==="done"?"已归位":"待处理"}</div><button class="xbtn" onclick="delInbox('${i.id}')">✕</button></div>`).join("")||`<div class="empty">收件箱是空的<br>想到什么丢什么，碎片也算</div>`;}
 function solidify(id){const e=db.entries.find(x=>x.id===id);if(!e)return;e.state="solid";save();renderCog();toast(e.no+" 已固化 🌳 拿来照做");}
+/* 认知合并：多条归类合成一条（升级历史归拢，原条目删除） */
+let mergeMode=false,mergeSel=[];
+function toggleMerge(){mergeMode=!mergeMode;mergeSel=[];$("#mergeBar").style.display=mergeMode?"flex":"none";$("#mergeCnt").textContent="已选 0 条";const b=$("#btnMerge");if(b)b.textContent=mergeMode?"退出合并":"⇄ 合并多条";renderCog();toast(mergeMode?"点选要合并的条目（至少 2 条）":"已退出合并");}
+function toggleSel(id,ev){if(ev)ev.stopPropagation();const i=mergeSel.indexOf(id);if(i>=0)mergeSel.splice(i,1);else mergeSel.push(id);$("#mergeCnt").textContent="已选 "+mergeSel.length+" 条";renderCog();}
+function cancelMerge(){mergeMode=false;mergeSel=[];$("#mergeBar").style.display="none";renderCog();}
+function doMerge(){
+ const sel=db.entries.filter(e=>mergeSel.includes(e.id));
+ if(sel.length<2)return toast("至少选 2 条才能合并");
+ const rank={solid:0,digest:1,seed:2};
+ sel.sort((a,b)=>(rank[a.state]??3)-(rank[b.state]??3));
+ const nos=sel.map(e=>e.no||"无编号");
+ const ups=[];sel.forEach(e=>(e.ups||[]).forEach(u=>ups.push({date:u.date,note:"["+(e.no||"条目")+"] "+u.note})));
+ const maxno=db.entries.reduce((m,e)=>{const n=parseInt(String(e.no||"").replace(/^C/i,""));return isNaN(n)?m:Math.max(m,n);},0);
+ const merged={id:uid(),no:"C"+(maxno+1),state:sel[0].state,src:"合并自 "+nos.join("+"),ctime:DAYK(),text:sel.map(e=>e.text).join(" ｜ "),ups};
+ db.entries=db.entries.filter(e=>!mergeSel.includes(e.id));
+ db.entries.push(merged);
+ mergeMode=false;mergeSel=[];$("#mergeBar").style.display="none";
+ save();renderCog();toast("已合并为 "+merged.no+"，可再编辑理顺文字");
+ setTimeout(()=>entryEdit(merged.id),250);}
 function addEntry(){const el=$("#entryNew");const t=el.value.trim();if(!t)return toast("先写点什么");
  db.entries.push({id:uid(),no:"C"+(db.entries.length+1),state:"seed",src:"手动 "+DAYK(),ctime:DAYK(),text:t,ups:[]});
  el.value="";save();renderCog();toast("已加入种子 🌱");}

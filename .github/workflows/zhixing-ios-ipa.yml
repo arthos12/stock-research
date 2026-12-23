@@ -24,22 +24,18 @@ jobs:
           cp index.html manifest.json sw.js www/
           cp -r assets www/assets
 
-      - name: 安装依赖 + cap sync ios
+      - name: 安装依赖 + 重建 iOS 工程（mac 原生符号链接）+ cap sync
         run: |
           cd zhixing
           npm ci
+          rm -rf ios
+          npx cap add ios
           npx cap sync ios
 
       # Capacitor 9 = SPM 工程，无 Podfile；解析包依赖即可
-      - name: 修复符号链接 + 解析 SPM 依赖
+      - name: 解析 SPM 依赖
         run: |
-          cd zhixing/ios/App/CapApp-SPM/symlinks
-          for f in *; do
-            if [ ! -L "$f" ] && [ -f "$f" ]; then t=$(cat "$f"); rm -f "$f"; ln -s "$t" "$f"; fi
-          done
-          ls -la
-          
-          cd ../..
+          cd zhixing/ios/App
           xcodebuild -workspace App.xcworkspace -scheme App -resolvePackageDependencies
 
       - name: xcodebuild 免签名编译（generic iOS device）

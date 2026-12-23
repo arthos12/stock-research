@@ -15,20 +15,16 @@ workflows:
           rm -rf www && mkdir -p www
           cp index.html manifest.json sw.js www/
           cp -r assets www/assets
-      - name: 依赖 + cap sync ios
+      - name: 依赖 + 重建 iOS 工程（mac 原生符号链接）+ cap sync
         script: |
           cd zhixing
           npm ci
+          rm -rf ios
+          npx cap add ios
           npx cap sync ios
-      - name: 修复符号链接 + 解析 SPM 依赖
+      - name: 解析 SPM 依赖
         script: |
-          cd zhixing/ios/App/CapApp-SPM/symlinks
-          for f in *; do
-            if [ ! -L "$f" ] && [ -f "$f" ]; then t=$(cat "$f"); rm -f "$f"; ln -s "$t" "$f"; fi
-          done
-          ls -la
-          
-          cd ../..
+          cd zhixing/ios/App
           xcodebuild -workspace App.xcworkspace -scheme App -resolvePackageDependencies
       - name: xcodebuild 免签名编译
         script: |

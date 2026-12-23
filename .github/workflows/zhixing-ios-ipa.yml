@@ -31,9 +31,15 @@ jobs:
           npx cap sync ios
 
       # Capacitor 9 = SPM 工程，无 Podfile；解析包依赖即可
-      - name: 解析 SPM 依赖
+      - name: 修复符号链接 + 解析 SPM 依赖
         run: |
-          cd zhixing/ios/App
+          cd zhixing/ios/App/CapApp-SPM/symlinks
+          for f in *; do
+            if [ ! -L "$f" ] && [ -f "$f" ]; then t=$(cat "$f"); rm -f "$f"; ln -s "$t" "$f"; fi
+          done
+          ls -la
+          
+          cd ../..
           xcodebuild -workspace App.xcworkspace -scheme App -resolvePackageDependencies
 
       - name: xcodebuild 免签名编译（generic iOS device）

@@ -20,9 +20,15 @@ workflows:
           cd zhixing
           npm ci
           npx cap sync ios
-      - name: 解析 SPM 依赖
+      - name: 修复符号链接 + 解析 SPM 依赖
         script: |
-          cd zhixing/ios/App
+          cd zhixing/ios/App/CapApp-SPM/symlinks
+          for f in *; do
+            if [ ! -L "$f" ] && [ -f "$f" ]; then t=$(cat "$f"); rm -f "$f"; ln -s "$t" "$f"; fi
+          done
+          ls -la
+          
+          cd ../..
           xcodebuild -workspace App.xcworkspace -scheme App -resolvePackageDependencies
       - name: xcodebuild 免签名编译
         script: |

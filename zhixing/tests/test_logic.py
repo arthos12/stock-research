@@ -29,11 +29,13 @@ with sync_playwright() as p:
     # 1. 启动 + slogan + 4 Tab
     check("启动 0 pageerror（前 6 秒）", len(errors) == 0, errors)
     check("顶栏干净（无 slogan/日期行）", "帮助您提升认知" not in page.locator("header").inner_text() and "本地优先" not in page.locator("header").inner_text())
-    check("Tab 数量为 3", page.locator("#tabbar button").count() == 3)
+    check("Tab 数量为 3", page.locator("#tabbar button").count() == 4)
     for v, t in [("today","今日"),("cog","认知"),("calib","校准")]:
         tab(page, v); page.wait_for_timeout(120)
         check(f"Tab {v} 可切换且标题渲染", page.locator(f"#v-{v}.on").count() == 1 and t in page.locator(f"#v-{v}").inner_text())
-    check("今日页含任务与待定", "任务" in page.locator("#v-today").inner_text() and "待定事项" in page.locator("#v-today").inner_text())
+    check("今日页含待定", "待定事项" in page.locator("#v-today").inner_text())
+    check("目标Tab存在且含三级", page.locator('#tabbar button[data-v="goal"]').count() == 1 and "目标" in page.locator("#v-goal").inner_text() and "任务和目标" in page.locator("#v-goal").inner_text())
+    check("顶栏无文字标题", "知行 KnowAct" not in page.locator("header.hd").inner_text())
 
     # 2. 日课：添加 / 打勾 / 删除 / 计数
     tab(page, "today")

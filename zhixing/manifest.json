@@ -1,0 +1,15 @@
+{
+  "name": "知行 KnowAct",
+  "short_name": "知行",
+  "description": "个人知行系统：日课 + 认知中枢 + 任务执行 + 每周校准（本地优先 · BYOK AI）",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f1419",
+  "theme_color": "#0f1419",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

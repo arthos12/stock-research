@@ -1,0 +1,59 @@
+name: zhixing-ios-ipa
+
+# 知行（KnowAct）iOS 无签名 IPA 构建：macOS runner 上 Capacitor 封装 → xcodebuild 免签名 → 手工打包 IPA
+# 产物用 Sideloadly + 免费 Apple ID 侧载安装（7 天证书，到期重签）
+on:
+  push:
+    paths: ["zhixing/**", ".github/workflows/zhixing-ios-ipa.yml"]
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 组装 web 资产（www/）
+        run: |
+          cd zhixing
+          rm -rf www && mkdir -p www
+          cp index.html manifest.json sw.js www/
+          cp -r assets www/assets
+
+      - name: 安装依赖 + cap sync ios
+        run: |
+          cd zhixing
+          npm ci || npm install
+          npx cap sync ios
+
+      - name: CocoaPods
+        run: |
+          cd zhixing/ios/App
+          pod install
+
+      - name: xcodebuild 免签名编译（generic iOS device）
+        run: |
+          cd zhixing/ios/App
+          xcodebuild -workspace App.xcworkspace -scheme App \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath dd CODE_SIGNING_ALLOWED=NO
+
+      - name: 打包无签名 IPA
+        run: |
+          cd zhixing/ios/App
+          rm -rf Payload zhixing-unsigned.ipa
+          mkdir -p Payload
+          cp -r dd/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qr zhixing-unsigned.ipa Payload
+          ls -lh zhixing-unsigned.ipa
+
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: zhixing-unsigned-ipa
+          path: zhixing/ios/App/zhixing-unsigned.ipa
+          retention-days: 30

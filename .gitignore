@@ -29,3 +29,51 @@ reports/
 # OS
 Thumbs.db
 Desktop.ini
+node_modules
+scripts/glm_storage_state.json
+
+# 独立子仓库（预测网站项目，见 memory/project_prediction_website.md）
+stock-qimen-prediction/
+
+# ── 独立 git 仓库 / 工具目录（不是本仓库内容；加了会变 gitlink）2026-09-12 DSH#C ──
+# 见 memory/agent_dispatch.md（跨 bot 派工与监管台）
+deepseek-harness/
+cryptodog/
+.browser-profile/
+.hermes/
+.pytest_cache/
+
+# ── 根目录脚手架 / 一次性工具（不属于任何已有目录，也不是项目内容）──
+/pn
+/pn.cmd
+/pn.ps1
+/pnpm
+/pnpm.cmd
+/pnpm.ps1
+/pnpx
+/pnpx.cmd
+/pnpx.ps1
+/pnx
+/pnx.cmd
+/pnx.ps1
+/vsce
+/claude
+/claude.cmd
+/claude.ps1
+/settings.local.json
+/package.json
+/package-lock.json
+/eng.traineddata
+/_kc50_backtest.json
+/_pair.html
+/_sf_*.html
+/_stonkfun*
+
+# zhixing build artifacts
+zhixing/node_modules/
+zhixing/www/
+zhixing/android/app/build/
+zhixing/android/app/obj/
+zhixing/android/app/gen/
+zhixing/android/app/dex/
+zhixing/android/zhixing.keystore

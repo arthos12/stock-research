@@ -1,0 +1,7 @@
+{
+  "appId": "com.knowact.app",
+  "appName": "知行",
+  "webDir": "www",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never" }
+}

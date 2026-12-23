@@ -1,7 +1,0 @@
-name: probe2-macos
-on: [workflow_dispatch]
-jobs:
-  hello:
-    runs-on: macos-13
-    steps:
-      - run: echo hello from mac
